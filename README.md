@@ -69,10 +69,10 @@ azure-databricks-erp-lakehouse/
 │   │   ├── 02_clean_compras.py                      # Limpieza, calidad y MERGE de Compras
 │   │   └── 03_clean_inventario.py                   # Limpieza, calidad y MERGE de Inventario
 │   └── 03_gold/
-│       ├── 01_build_dimensions.sql                  # Carga completa (Full) de Dimensiones
-│       ├── 01_build_dimensions_incremental.sql      # Carga incremental (MERGE) de Dimensiones
-│       ├── 02_build_facts.sql                       # Carga completa (Full) de Tablas de Hechos
-│       └── 02_build_facts_incremental.sql           # Carga incremental (MERGE) de Tablas de Hechos
+│       ├── 01_build_dimensions.ipynb                  # Carga completa (Full) de Dimensiones
+│       ├── 01_build_dimensions_incremental.ipynb      # Carga incremental (MERGE) de Dimensiones
+│       ├── 02_build_facts.ipynb                      # Carga completa (Full) de Tablas de Hechos
+│       └── 02_build_facts_incremental.ipynb         # Carga incremental (MERGE) de Tablas de Hechos
 └── docs/                                            # Evidencias de arquitectura y ejecución
 ```
 
