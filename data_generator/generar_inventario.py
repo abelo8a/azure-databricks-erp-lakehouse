@@ -1,0 +1,72 @@
+import csv
+import random
+from datetime import datetime, timedelta
+
+# Catálogos compartidos (Identicos en los 3 scripts para poder vincular en Gold)
+PRODUCTOS = [
+    ("SKU-1001", "Laptop Dell Latitude 5440", "Computo", 18500.00),
+    ("SKU-1002", "Monitor HP 24 Pulgadas IPS", "Perifericos", 3200.00),
+    ("SKU-1003", "Teclado Mecanico Logitech MX", "Perifericos", 1850.00),
+    ("SKU-1004", "Mouse Inalambrico Logitech G305", "Perifericos", 850.00),
+    ("SKU-1005", "Impresora Laser Brother HL-L2350DW", "Impresion", 4100.00),
+    ("SKU-1006", "Router Cisco RV340 Dual WAN", "Redes", 6800.00),
+    ("SKU-1007", "Switch TP-Link 24 Puertos Gigabit", "Redes", 2900.00),
+    ("SKU-1008", "Disco SSD Samsung 1TB NVMe", "Almacenamiento", 1650.00),
+    ("SKU-1009", "Memoria RAM Kingston 16GB DDR4", "Componentes", 950.00),
+    ("SKU-1010", "Servidor Dell PowerEdge T150", "Servidores", 34000.00),
+    ("SKU-1011", "No-Break APC Back-UPS 1500VA", "Energia", 3750.00),
+    ("SKU-1012", "Camara Web Logitech C920 HD", "Perifericos", 1450.00),
+    ("SKU-1013", "Audifonos Jabra Evolve2 40", "Audio", 2100.00),
+    ("SKU-1014", "Tablet Samsung Galaxy Tab S9", "Moviles", 13500.00),
+    ("SKU-1015", "Escaner Fujitsu ScanSnap iX1600", "Impresion", 8900.00),
+]
+
+ALMACENES = [
+    ("ALM-AGS", "CEDIS Aguascalientes", "Aguascalientes"),
+    ("ALM-MTY", "CEDIS Monterrey Norte", "Nuevo Leon"),
+    ("ALM-CDMX", "CEDIS Vallejo CDMX", "Ciudad de Mexico"),
+    ("ALM-GDL", "CEDIS Guadalajara Sur", "Jalisco"),
+    ("ALM-QRO", "CEDIS Queretaro Bajio", "Queretaro"),
+]
+
+NUM_FILAS = 1000
+ANIO = 2026
+MES = 11
+NOMBRE_ARCHIVO = f"inventario_{ANIO}{MES:02d}.csv"
+
+def fecha_aleatoria(anio, mes):
+    inicio = datetime(anio, mes, 1)
+    if mes == 12:
+        fin = datetime(anio + 1, 1, 1) - timedelta(days=1)
+    else:
+        fin = datetime(anio, mes + 1, 1) - timedelta(days=1)
+    dias_entre = (fin - inicio).days
+    return (inicio + timedelta(days=random.randint(0, dias_entre))).strftime("%Y-%m-%d")
+
+encabezados = [
+    "id_registro_inv", "fecha_corte", "codigo_almacen", "nombre_almacen", 
+    "estado_ubicacion", "sku_producto", "nombre_producto", "categoria", 
+    "stock_disponible", "stock_minimo", "costo_unitario_promedio", "valor_total_inventario"
+]
+
+with open(NOMBRE_ARCHIVO, mode="w", newline="", encoding="utf-8") as f:
+    writer = csv.writer(f)
+    writer.writerow(encabezados)
+    
+    for i in range(1, NUM_FILAS + 1):
+        sku, prod_nombre, categoria, costo_base = random.choice(PRODUCTOS)
+        alm_cod, alm_nombre, estado = random.choice(ALMACENES)
+        fecha = fecha_aleatoria(ANIO, MES)
+        
+        stock_disp = random.randint(0, 250)
+        stock_min = random.choice([15, 20, 30, 50])
+        costo_unit = round(costo_base * random.uniform(0.95, 1.05), 2)
+        valor_total = round(stock_disp * costo_unit, 2)
+        
+        writer.writerow([
+            f"INV-{ANIO}{MES:02d}-{i:05d}", fecha, alm_cod, alm_nombre,
+            estado, sku, prod_nombre, categoria,
+            stock_disp, stock_min, costo_unit, valor_total
+        ])
+
+print(f"Archivo generado exitosamente: {NOMBRE_ARCHIVO} con {NUM_FILAS} filas.")

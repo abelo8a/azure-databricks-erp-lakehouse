@@ -1,0 +1,31 @@
+# Archivos de datos crudos y procesados (nunca subir datasets a Git)
+*.csv
+*.parquet
+*.json
+*.xlsx
+*.delta/
+
+# Entornos virtuales y caché de Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+venv/
+env/
+.venv/
+
+# Checkpoints y archivos temporales de Jupyter / Databricks
+.ipynb_checkpoints/
+*checkpoint*
+.databricks/
+
+# Variables de entorno y secretos locales (por si agregas conexiones después)
+.env
+*.pem
+*.key
+
+# Archivos del sistema operativo y editores (VS Code, Windows, Mac)
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
