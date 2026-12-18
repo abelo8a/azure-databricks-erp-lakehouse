@@ -19,6 +19,9 @@ PRODUCTOS = [
     ("SKU-1013", "Audifonos Jabra Evolve2 40", "Audio", 2100.00),
     ("SKU-1014", "Tablet Samsung Galaxy Tab S9", "Moviles", 13500.00),
     ("SKU-1015", "Escaner Fujitsu ScanSnap iX1600", "Impresion", 8900.00),
+        # Nuevos productos agregados en Diciembre 2026
+    ("SKU-1016", "Monitor Curvo Samsung 32 Pulgadas", "Perifericos", 6200.00), # En ventas usa 8500.00
+    ("SKU-1017", "Firewall Fortinet FortiGate 60F", "Redes", 21500.00),     # En ventas usa 28000.00
 ]
 
 ALMACENES = [
@@ -27,6 +30,10 @@ ALMACENES = [
     ("ALM-CDMX", "CEDIS Vallejo CDMX", "Ciudad de Mexico"),
     ("ALM-GDL", "CEDIS Guadalajara Sur", "Jalisco"),
     ("ALM-QRO", "CEDIS Queretaro Bajio", "Queretaro"),
+        # Nuevos almacenes agregados en Diciembre 2026
+    ("ALM-TIJ", "CEDIS Tijuana Frontera", "Baja California"),
+    ("ALM-MER", "CEDIS Merida Sureste", "Yucatan"),
+
 ]
 
 # Proveedores reales de tecnologia / mayoristas
@@ -39,11 +46,15 @@ PROVEEDORES = [
     ("PROV-06", "Cisco Systems de Mexico", "Redes y Telecom"),
     ("PROV-07", "Grupo CVA", "Mayorista TI"),
     ("PROV-08", "Tech Data Mexico", "Mayorista TI"),
+        # Nuevos proveedores agregados en Diciembre 2026
+    ("PROV-09", "Nexsys de Mexico", "Mayorista Software y Redes"),
+    ("PROV-10", "Lenovo Mexico", "Fabricante"),
+
 ]
 
 NUM_FILAS = 1000
 ANIO = 2026
-MES = 11
+MES = 12
 NOMBRE_ARCHIVO = f"compras_{ANIO}{MES:02d}.csv"
 
 def fecha_aleatoria(anio, mes):
