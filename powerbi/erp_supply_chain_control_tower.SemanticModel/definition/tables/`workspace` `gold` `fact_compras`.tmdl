@@ -1,0 +1,110 @@
+table '`workspace` `gold` `fact_compras`'
+	lineageTag: c75e3dde-abd6-4754-8006-962628b75683
+
+	column id_orden_compra
+		dataType: string
+		lineageTag: 3187b4af-9a13-44e6-ac87-1afd3f12396d
+		summarizeBy: none
+		sourceColumn: id_orden_compra
+
+		annotation SummarizationSetBy = Automatic
+
+	column sk_fecha
+		dataType: int64
+		formatString: 0
+		lineageTag: 511f47e8-a8f3-42b2-bb2f-0be61b0f3dc2
+		summarizeBy: none
+		sourceColumn: sk_fecha
+
+		annotation SummarizationSetBy = Automatic
+
+	column sk_producto
+		dataType: int64
+		formatString: 0
+		lineageTag: 45090e2d-0b04-420d-baae-39209319a66d
+		summarizeBy: none
+		sourceColumn: sk_producto
+
+		annotation SummarizationSetBy = Automatic
+
+	column sk_almacen
+		dataType: int64
+		formatString: 0
+		lineageTag: 34e32a72-e2d0-435b-80dd-452827010995
+		summarizeBy: none
+		sourceColumn: sk_almacen
+
+		annotation SummarizationSetBy = Automatic
+
+	column sk_proveedor
+		dataType: int64
+		formatString: 0
+		lineageTag: 6ae38185-39f8-4638-af78-2031098b2854
+		summarizeBy: none
+		sourceColumn: sk_proveedor
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Estatus Recepcion'
+		dataType: string
+		lineageTag: 1d5b70f9-a72d-4be7-afe6-dd67b96b66ba
+		summarizeBy: none
+		sourceColumn: Estatus Recepcion
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Cantidad Comprada'
+		dataType: int64
+		formatString: 0
+		lineageTag: 51c59f2d-c02b-4084-ad36-5900559fc092
+		summarizeBy: sum
+		sourceColumn: Cantidad Comprada
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Costo Unitario'
+		dataType: double
+		lineageTag: 7c32df36-681e-447d-b7e9-d47d7fd8a092
+		summarizeBy: sum
+		sourceColumn: Costo Unitario
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column total_compra
+		dataType: double
+		lineageTag: 5f68ad8e-6d73-4c81-b863-79cd12636ae7
+		summarizeBy: sum
+		sourceColumn: total_compra
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column _fecha_carga_gold
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: f939ed2f-0d94-4869-9045-dc96594fec04
+		summarizeBy: none
+		sourceColumn: _fecha_carga_gold
+
+		variation Variation
+			isDefault
+			relationship: 097e446c-c141-490c-a84a-6d1b07fb9f14
+			defaultHierarchy: LocalDateTable_78a09ede-33d7-4051-aabd-de7de47a42c0.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition '`workspace` `gold` `fact_compras`' = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs("dbc-791bb65a-bf51.cloud.databricks.com", "/sql/1.0/warehouses/c71c6b52556fa07c", [Catalog="workspace", Database="gold", QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation="2.0", Protocol=null]),
+				    fact_compras_gold_workspace_Table = Source{[Item="fact_compras",Schema="gold",Catalog="workspace",Kind="Table"]}[Data],
+				    #"Renamed Columns" = Table.RenameColumns(fact_compras_gold_workspace_Table,{{"cantidad_comprada", "Cantidad Comprada"}, {"costo_unitario_compra", "Costo Unitario"}, {"estatus_recepcion", "Estatus Recepcion"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_ResultType = Table
+

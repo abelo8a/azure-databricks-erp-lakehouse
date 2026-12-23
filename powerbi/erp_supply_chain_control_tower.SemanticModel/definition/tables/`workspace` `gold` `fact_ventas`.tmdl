@@ -1,0 +1,120 @@
+table '`workspace` `gold` `fact_ventas`'
+	lineageTag: a81c6f89-afaf-4bb7-85bb-213f9cb9148a
+
+	column id_venta
+		dataType: string
+		lineageTag: 0686bf59-38c6-4867-9b1d-691d8921d03a
+		summarizeBy: none
+		sourceColumn: id_venta
+
+		annotation SummarizationSetBy = Automatic
+
+	column sk_fecha
+		dataType: int64
+		formatString: 0
+		lineageTag: dcf9e5d4-6b41-4f18-a500-15a4a40cc3d3
+		summarizeBy: none
+		sourceColumn: sk_fecha
+
+		annotation SummarizationSetBy = Automatic
+
+	column sk_producto
+		dataType: int64
+		formatString: 0
+		lineageTag: af5a8ca9-3892-4d5f-8bb7-50026377aef4
+		summarizeBy: none
+		sourceColumn: sk_producto
+
+		annotation SummarizationSetBy = Automatic
+
+	column sk_almacen
+		dataType: int64
+		formatString: 0
+		lineageTag: af3f3f6a-bab3-4631-98bd-cedbaba56f09
+		summarizeBy: none
+		sourceColumn: sk_almacen
+
+		annotation SummarizationSetBy = Automatic
+
+	column sk_cliente
+		dataType: int64
+		formatString: 0
+		lineageTag: 30d56a2e-6110-4f8d-8b04-2eef33a1b581
+		summarizeBy: none
+		sourceColumn: sk_cliente
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Orden Estatus'
+		dataType: string
+		lineageTag: e3e4a549-2304-4222-81f4-8f421e9bd4d0
+		summarizeBy: none
+		sourceColumn: Orden Estatus
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Cantidad Vendida'
+		dataType: int64
+		formatString: 0
+		lineageTag: 4cfcf944-1a67-4d3a-8b85-fd025285133c
+		summarizeBy: sum
+		sourceColumn: Cantidad Vendida
+
+		annotation SummarizationSetBy = Automatic
+
+	column precio_unitario_venta
+		dataType: double
+		lineageTag: 642de6b5-95ca-49f3-a3fb-ad2b57eb3e2b
+		summarizeBy: sum
+		sourceColumn: precio_unitario_venta
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Descuento pct'
+		dataType: double
+		lineageTag: f3451733-bdd6-4af3-be2d-db4c436c0833
+		summarizeBy: sum
+		sourceColumn: Descuento pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Total Venta'
+		dataType: double
+		lineageTag: 959d2186-884f-4b7b-903e-a23094364438
+		summarizeBy: sum
+		sourceColumn: Total Venta
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column _fecha_carga_gold
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 91c522e6-a741-4a1a-9b35-8b1deb816dbd
+		summarizeBy: none
+		sourceColumn: _fecha_carga_gold
+
+		variation Variation
+			isDefault
+			relationship: 5ffe162b-7e1e-41d6-8d0a-868c515380c7
+			defaultHierarchy: LocalDateTable_a52048ef-666d-4262-a631-6d0abc694a72.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition '`workspace` `gold` `fact_ventas`' = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs("dbc-791bb65a-bf51.cloud.databricks.com", "/sql/1.0/warehouses/c71c6b52556fa07c", [Catalog="workspace", Database="gold", QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation="2.0", Protocol=null]),
+				    fact_ventas_gold_workspace_Table = Source{[Item="fact_ventas",Schema="gold",Catalog="workspace",Kind="Table"]}[Data],
+				    #"Renamed Columns" = Table.RenameColumns(fact_ventas_gold_workspace_Table,{{"cantidad_vendida", "Cantidad Vendida"}, {"descuento_pct", "Descuento pct"}, {"estatus_orden", "Orden Estatus"}, {"total_venta", "Total Venta"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_ResultType = Table
+

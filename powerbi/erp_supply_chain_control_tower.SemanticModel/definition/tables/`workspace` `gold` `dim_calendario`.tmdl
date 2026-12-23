@@ -1,0 +1,109 @@
+table '`workspace` `gold` `dim_calendario`'
+	lineageTag: 4084425c-d72a-4828-a409-9db85f77037c
+	dataCategory: Time
+
+	column sk_fecha
+		dataType: int64
+		formatString: 0
+		lineageTag: 524bdc49-5503-4d38-babd-a2a8c033d68a
+		summarizeBy: none
+		sourceColumn: sk_fecha
+
+		annotation SummarizationSetBy = Automatic
+
+	column Fecha
+		dataType: dateTime
+		isKey
+		formatString: Long Date
+		lineageTag: 82f3e3ec-450c-4049-9ff6-0e040bba319f
+		summarizeBy: none
+		sourceColumn: Fecha
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Año
+		dataType: int64
+		formatString: 0
+		lineageTag: 2a0b0c31-394a-4b9c-ad34-cd466b9c634a
+		summarizeBy: sum
+		sourceColumn: Año
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Num Mes'
+		dataType: int64
+		formatString: 0
+		lineageTag: 301a9bc4-988b-49e8-b5dd-bdc8bd03a378
+		summarizeBy: none
+		sourceColumn: Num Mes
+
+		annotation SummarizationSetBy = User
+
+	column Mes
+		dataType: string
+		lineageTag: d781f789-36ca-418d-bfc7-01b136628096
+		summarizeBy: none
+		sourceColumn: Mes
+
+		annotation SummarizationSetBy = Automatic
+
+	column trimestre
+		dataType: int64
+		formatString: 0
+		lineageTag: 37577da2-95bc-460c-8485-1475971cb060
+		summarizeBy: sum
+		sourceColumn: trimestre
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Dia Semana'
+		dataType: int64
+		formatString: 0
+		lineageTag: fef073d1-1699-4e3a-bd81-6d19ffdb883d
+		summarizeBy: sum
+		sourceColumn: Dia Semana
+
+		annotation SummarizationSetBy = Automatic
+
+	column Dia
+		dataType: string
+		lineageTag: 788b87e1-5b5b-4af2-a6aa-5f0b92458040
+		summarizeBy: none
+		sourceColumn: Dia
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Nombre Mes' =
+			SWITCH( [Num Mes],   1, "Enero",
+			    2, "Febrero",
+			    3, "Marzo",
+			    4, "Abril",
+			    5, "Mayo",
+			    6, "Junio",
+			    7, "Julio",
+			    8, "Agosto",
+			    9, "Septiembre",
+			    10, "Octubre",
+			    11, "Noviembre",
+			    12, "Diciembre"
+			)
+		lineageTag: c2ad44db-138c-41db-ba03-4865714e1bd3
+		summarizeBy: none
+		sortByColumn: 'Num Mes'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	partition '`workspace` `gold` `dim_calendario`' = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs("dbc-791bb65a-bf51.cloud.databricks.com", "/sql/1.0/warehouses/c71c6b52556fa07c", [Catalog="workspace", Database="gold", QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation="2.0", Protocol=null]),
+				    dim_calendario_gold_workspace_Table = Source{[Item="dim_calendario",Schema="gold",Catalog="workspace",Kind="Table"]}[Data],
+				    #"Renamed Columns" = Table.RenameColumns(dim_calendario_gold_workspace_Table,{{"mes", "Num Mes"}, {"nombre_mes", "Mes"}, {"nombre_dia", "Dia"}, {"dia_semana", "Dia Semana"}, {"fecha", "Fecha"}, {"anio", "Año"}})
+				in
+				    #"Renamed Columns"
+

@@ -1,0 +1,35 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: es-MX
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["`workspace` `gold` `dim_almacenes`","`workspace` `gold` `dim_calendario`","`workspace` `gold` `dim_clientes`","`workspace` `gold` `dim_proveedores`","`workspace` `gold` `dim_productos`","`workspace` `gold` `fact_compras`","`workspace` `gold` `fact_inventario`","`workspace` `gold` `fact_ventas`","_measure"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table '`workspace` `gold` `dim_almacenes`'
+ref table DateTableTemplate_859dde79-83e0-40e5-beb7-747d16bf6fbe
+ref table LocalDateTable_7f608ed0-f12f-4bad-99ef-6033ec09ea3f
+ref table '`workspace` `gold` `dim_calendario`'
+ref table '`workspace` `gold` `dim_clientes`'
+ref table LocalDateTable_66020870-8d25-440a-bc3f-f1d86df61372
+ref table '`workspace` `gold` `dim_proveedores`'
+ref table LocalDateTable_c036ea33-0354-48ca-9e2c-970704e74f5f
+ref table '`workspace` `gold` `dim_productos`'
+ref table LocalDateTable_5c5bf1fc-3bb3-4f01-8f33-58e23ce7cdb1
+ref table '`workspace` `gold` `fact_compras`'
+ref table LocalDateTable_78a09ede-33d7-4051-aabd-de7de47a42c0
+ref table '`workspace` `gold` `fact_inventario`'
+ref table LocalDateTable_595db9e7-6b7e-496e-accf-bc2e8aca5842
+ref table '`workspace` `gold` `fact_ventas`'
+ref table LocalDateTable_a52048ef-666d-4262-a631-6d0abc694a72
+ref table _measure
+
+ref cultureInfo en-US
+

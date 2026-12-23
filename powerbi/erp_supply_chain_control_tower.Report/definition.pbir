@@ -1,0 +1,8 @@
+{
+  "version": "4.0",
+  "datasetReference": {
+    "byPath": {
+      "path": "../erp_supply_chain_control_tower.SemanticModel"
+    }
+  }
+}

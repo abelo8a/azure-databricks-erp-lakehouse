@@ -1,0 +1,60 @@
+table '`workspace` `gold` `dim_proveedores`'
+	lineageTag: d36549f2-8b3a-4455-8c02-8f0b857554f7
+
+	column sk_proveedor
+		dataType: int64
+		formatString: 0
+		lineageTag: 7793196c-d396-4ada-89b9-272373e9e45f
+		summarizeBy: none
+		sourceColumn: sk_proveedor
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_proveedor
+		dataType: string
+		lineageTag: c66e8023-245f-4510-8526-8f698d028d0c
+		summarizeBy: none
+		sourceColumn: id_proveedor
+
+		annotation SummarizationSetBy = Automatic
+
+	column Proveedor
+		dataType: string
+		lineageTag: ddafefff-2073-4b6a-bb86-641f56a98e7d
+		summarizeBy: none
+		sourceColumn: Proveedor
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Tipo Proveedor'
+		dataType: string
+		lineageTag: 1b7d3ae3-6930-4d21-bce6-b1599bbf1bd0
+		summarizeBy: none
+		sourceColumn: Tipo Proveedor
+
+		annotation SummarizationSetBy = Automatic
+
+	column _fecha_carga_gold
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 759ef5cd-fe60-4798-bb2d-f9586748aaca
+		summarizeBy: none
+		sourceColumn: _fecha_carga_gold
+
+		variation Variation
+			isDefault
+			relationship: 3722d3cd-7fa4-451d-9e06-3b9475492086
+			defaultHierarchy: LocalDateTable_c036ea33-0354-48ca-9e2c-970704e74f5f.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition '`workspace` `gold` `dim_proveedores`' = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs("dbc-791bb65a-bf51.cloud.databricks.com", "/sql/1.0/warehouses/c71c6b52556fa07c", [Catalog="workspace", Database="gold", QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation="2.0", Protocol=null]),
+				    dim_proveedores_gold_workspace_Table = Source{[Item="dim_proveedores",Schema="gold",Catalog="workspace",Kind="Table"]}[Data],
+				    #"Renamed Columns" = Table.RenameColumns(dim_proveedores_gold_workspace_Table,{{"razon_social_proveedor", "Proveedor"}, {"tipo_proveedor", "Tipo Proveedor"}})
+				in
+				    #"Renamed Columns"
+

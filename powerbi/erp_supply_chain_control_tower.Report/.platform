@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "erp_supply_chain_control_tower"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "765fe262-fd28-4d60-9256-c5170fc9f977"
+  }
+}

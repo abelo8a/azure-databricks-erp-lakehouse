@@ -1,0 +1,111 @@
+table '`workspace` `gold` `fact_inventario`'
+	lineageTag: d2d1351c-56fa-4485-9b73-115d1cf0a99c
+
+	column id_registro_inv
+		dataType: string
+		lineageTag: 48e49a3f-030d-4b57-a39e-5ee501b5d215
+		summarizeBy: none
+		sourceColumn: id_registro_inv
+
+		annotation SummarizationSetBy = Automatic
+
+	column sk_fecha
+		dataType: int64
+		formatString: 0
+		lineageTag: 5f092d41-715b-4b63-a82b-0f9032dc713b
+		summarizeBy: none
+		sourceColumn: sk_fecha
+
+		annotation SummarizationSetBy = Automatic
+
+	column sk_producto
+		dataType: int64
+		formatString: 0
+		lineageTag: 610904cf-d3ec-4610-b1b2-fb1c807ad390
+		summarizeBy: none
+		sourceColumn: sk_producto
+
+		annotation SummarizationSetBy = Automatic
+
+	column sk_almacen
+		dataType: int64
+		formatString: 0
+		lineageTag: e6996038-8210-4f5a-b0f7-7b71ebaab58d
+		summarizeBy: none
+		sourceColumn: sk_almacen
+
+		annotation SummarizationSetBy = Automatic
+
+	column stock_disponible
+		dataType: int64
+		formatString: 0
+		lineageTag: ae4de25b-b826-4a63-8784-1f741db733f1
+		summarizeBy: sum
+		sourceColumn: stock_disponible
+
+		annotation SummarizationSetBy = Automatic
+
+	column stock_minimo
+		dataType: int64
+		formatString: 0
+		lineageTag: d1197989-78fb-4802-a1d1-282a758a6cf9
+		summarizeBy: sum
+		sourceColumn: stock_minimo
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Costo Unitario Promedio'
+		dataType: double
+		lineageTag: ed3d5029-316c-4596-97b8-b195dc1b4436
+		summarizeBy: sum
+		sourceColumn: Costo Unitario Promedio
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column valor_total_inventario
+		dataType: double
+		lineageTag: 8bf37a8d-fd30-4eed-b727-3501f1b7dbb3
+		summarizeBy: sum
+		sourceColumn: valor_total_inventario
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column flag_bajo_stock
+		dataType: int64
+		formatString: 0
+		lineageTag: 323a0e6d-4c49-4d47-8006-d6abdfbc0ac6
+		summarizeBy: sum
+		sourceColumn: flag_bajo_stock
+
+		annotation SummarizationSetBy = Automatic
+
+	column _fecha_carga_gold
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 056af980-3caf-496d-a33c-ab31f5774b67
+		summarizeBy: none
+		sourceColumn: _fecha_carga_gold
+
+		variation Variation
+			isDefault
+			relationship: 355a49a3-a437-4f86-a365-940231f51ecd
+			defaultHierarchy: LocalDateTable_595db9e7-6b7e-496e-accf-bc2e8aca5842.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition '`workspace` `gold` `fact_inventario`' = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs("dbc-791bb65a-bf51.cloud.databricks.com", "/sql/1.0/warehouses/c71c6b52556fa07c", [Catalog="workspace", Database="gold", QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation="2.0", Protocol=null]),
+				    fact_inventario_gold_workspace_Table = Source{[Item="fact_inventario",Schema="gold",Catalog="workspace",Kind="Table"]}[Data],
+				    #"Renamed Columns" = Table.RenameColumns(fact_inventario_gold_workspace_Table,{{"costo_unitario_promedio", "Costo Unitario Promedio"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_ResultType = Table
+

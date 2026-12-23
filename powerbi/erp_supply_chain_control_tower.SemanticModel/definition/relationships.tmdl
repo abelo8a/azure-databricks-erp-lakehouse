@@ -1,0 +1,79 @@
+relationship 91daa59c-2792-49ef-b55b-38de84200342
+	joinOnDateBehavior: datePartOnly
+	fromColumn: '`workspace` `gold` `dim_almacenes`'._fecha_carga_gold
+	toColumn: LocalDateTable_7f608ed0-f12f-4bad-99ef-6033ec09ea3f.Date
+
+relationship c36a32f6-2e60-4127-98ef-4d5b71a3c0fc
+	joinOnDateBehavior: datePartOnly
+	fromColumn: '`workspace` `gold` `dim_clientes`'._fecha_carga_gold
+	toColumn: LocalDateTable_66020870-8d25-440a-bc3f-f1d86df61372.Date
+
+relationship 3722d3cd-7fa4-451d-9e06-3b9475492086
+	joinOnDateBehavior: datePartOnly
+	fromColumn: '`workspace` `gold` `dim_proveedores`'._fecha_carga_gold
+	toColumn: LocalDateTable_c036ea33-0354-48ca-9e2c-970704e74f5f.Date
+
+relationship 3207dac8-50ac-4ff9-afe6-19d7b570fc1d
+	joinOnDateBehavior: datePartOnly
+	fromColumn: '`workspace` `gold` `dim_productos`'._fecha_carga_gold
+	toColumn: LocalDateTable_5c5bf1fc-3bb3-4f01-8f33-58e23ce7cdb1.Date
+
+relationship 097e446c-c141-490c-a84a-6d1b07fb9f14
+	joinOnDateBehavior: datePartOnly
+	fromColumn: '`workspace` `gold` `fact_compras`'._fecha_carga_gold
+	toColumn: LocalDateTable_78a09ede-33d7-4051-aabd-de7de47a42c0.Date
+
+relationship 355a49a3-a437-4f86-a365-940231f51ecd
+	joinOnDateBehavior: datePartOnly
+	fromColumn: '`workspace` `gold` `fact_inventario`'._fecha_carga_gold
+	toColumn: LocalDateTable_595db9e7-6b7e-496e-accf-bc2e8aca5842.Date
+
+relationship 5ffe162b-7e1e-41d6-8d0a-868c515380c7
+	joinOnDateBehavior: datePartOnly
+	fromColumn: '`workspace` `gold` `fact_ventas`'._fecha_carga_gold
+	toColumn: LocalDateTable_a52048ef-666d-4262-a631-6d0abc694a72.Date
+
+relationship AutoDetected_b9fdd0cf-3c2a-4f7a-988e-eaaf3614e5c5
+	fromColumn: '`workspace` `gold` `fact_compras`'.sk_almacen
+	toColumn: '`workspace` `gold` `dim_almacenes`'.sk_almacen
+
+relationship AutoDetected_10a7a7c3-b222-4115-ad17-45a7efbeb967
+	fromColumn: '`workspace` `gold` `fact_inventario`'.sk_almacen
+	toColumn: '`workspace` `gold` `dim_almacenes`'.sk_almacen
+
+relationship AutoDetected_abee19ab-e505-4bf0-9d91-21c111d56948
+	fromColumn: '`workspace` `gold` `fact_ventas`'.sk_almacen
+	toColumn: '`workspace` `gold` `dim_almacenes`'.sk_almacen
+
+relationship AutoDetected_c6d50e61-3628-496c-8da4-ad786f56eb3e
+	fromColumn: '`workspace` `gold` `fact_compras`'.sk_fecha
+	toColumn: '`workspace` `gold` `dim_calendario`'.sk_fecha
+
+relationship AutoDetected_40a5e4f0-a359-4a88-b154-0656dd2ba8af
+	fromColumn: '`workspace` `gold` `fact_inventario`'.sk_fecha
+	toColumn: '`workspace` `gold` `dim_calendario`'.sk_fecha
+
+relationship AutoDetected_df32662e-f131-4366-9303-16ce41277105
+	fromColumn: '`workspace` `gold` `fact_ventas`'.sk_fecha
+	toColumn: '`workspace` `gold` `dim_calendario`'.sk_fecha
+
+relationship AutoDetected_e7dbe534-c6f0-4153-916e-2fe86ee73c17
+	fromColumn: '`workspace` `gold` `fact_ventas`'.sk_cliente
+	toColumn: '`workspace` `gold` `dim_clientes`'.sk_cliente
+
+relationship AutoDetected_fe436439-b891-4d91-8c80-cfca127bc85b
+	fromColumn: '`workspace` `gold` `fact_compras`'.sk_proveedor
+	toColumn: '`workspace` `gold` `dim_proveedores`'.sk_proveedor
+
+relationship AutoDetected_d229bcf7-48bc-4331-bf93-b0cf5981c7dd
+	fromColumn: '`workspace` `gold` `fact_compras`'.sk_producto
+	toColumn: '`workspace` `gold` `dim_productos`'.sk_producto
+
+relationship AutoDetected_50989279-eb41-43d9-8f08-d35f2d38016c
+	fromColumn: '`workspace` `gold` `fact_inventario`'.sk_producto
+	toColumn: '`workspace` `gold` `dim_productos`'.sk_producto
+
+relationship AutoDetected_17019462-6235-48dc-8e49-b3950e4fe219
+	fromColumn: '`workspace` `gold` `fact_ventas`'.sk_producto
+	toColumn: '`workspace` `gold` `dim_productos`'.sk_producto
+

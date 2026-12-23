@@ -1,0 +1,418 @@
+table _measure
+	lineageTag: 461b2a6b-1c98-4583-95c3-3df294b6a561
+
+	/// Suma del importe total de ventas válidas, excluyendo órdenes con estatus Cancelada.
+	measure 'Ventas Netas' =
+			
+			CALCULATE(
+			    SUM('`workspace` `gold` `fact_ventas`'[Total Venta]),
+			    '`workspace` `gold` `fact_ventas`'[Orden Estatus] <> "Cancelada"
+			)
+		formatString: \$#,0;-\$#,0;\$#,0
+		displayFolder: 01. Ventas
+		lineageTag: 4d89babb-2a4d-4267-b0b1-57442a42d1a9
+
+		annotation PBI_FormatHint = {"currencyCulture":"es-MX"}
+
+	/// Cantidad total de artículos vendidos en órdenes válidas (no canceladas).
+	measure 'Unidades Vendidas' =
+			
+			CALCULATE(
+			    SUM('`workspace` `gold` `fact_ventas`'[Cantidad Vendida]),
+			    '`workspace` `gold` `fact_ventas`'[Orden Estatus] <> "Cancelada"
+			)
+		formatString: 0
+		displayFolder: 01. Ventas
+		lineageTag: 19bedbe4-8755-4c23-9e7d-fff830e65e85
+
+	/// Conteo único de órdenes de venta válidas registradas en el periodo.
+	measure 'Total Órdenes Venta' =
+			
+			CALCULATE(
+			    DISTINCTCOUNT('`workspace` `gold` `fact_ventas`'[id_venta]),
+			    '`workspace` `gold` `fact_ventas`'[Orden Estatus] <> "Cancelada"
+			)
+		formatString: 0
+		displayFolder: 01. Ventas
+		lineageTag: b9a483a0-9e09-4c36-a70b-71e76237f932
+
+	/// Ingreso promedio generado por cada orden de venta válida (Ventas Netas / Total Órdenes).
+	measure 'Ticket Promedio Venta' =
+			
+			DIVIDE([Ventas Netas], [Total Órdenes Venta], 0)
+		formatString: \$#,0.00;-\$#,0.00;\$#,0.00
+		displayFolder: 01. Ventas
+		lineageTag: 5f541691-189e-4c60-a3e5-14a0d6fe79a9
+
+		annotation PBI_FormatHint = {"currencyCulture":"es-MX"}
+
+	/// Importe monetario total de las órdenes de venta que fueron canceladas.
+	measure 'Ventas Canceladas' =
+			
+			CALCULATE(
+			    SUM('`workspace` `gold` `fact_ventas`'[Total Venta]),
+			    '`workspace` `gold` `fact_ventas`'[Orden Estatus] = "Cancelada"
+			)
+		displayFolder: 01. Ventas
+		lineageTag: 492ea00b-d32d-441c-966a-6acfe2ccbcd2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Importe monetario total de todas las órdenes de compra emitidas a proveedores.
+	measure 'Compras Totales' =
+			
+			SUM('`workspace` `gold` `fact_compras`'[total_compra])
+		formatString: \$#,0;-\$#,0;\$#,0
+		displayFolder: 02. Compras
+		lineageTag: 5658b547-9aef-4e02-997f-8304b81bb438
+
+		annotation PBI_FormatHint = {"currencyCulture":"es-MX"}
+
+	/// Volumen total de unidades adquiridas en órdenes de compra.
+	measure 'Unidades Compradas' =
+			
+			SUM('`workspace` `gold` `fact_compras`'[Cantidad Comprada])
+		formatString: 0
+		displayFolder: 02. Compras
+		lineageTag: 165216f1-81dd-4763-a6b6-bf0b822cfcfd
+
+	/// Importe total de compras que ya ingresaron físicamente al almacén (estatus = Recibida).
+	measure 'Compras Recibidas' =
+			
+			CALCULATE(
+			    SUM('`workspace` `gold` `fact_compras`'[total_compra]),
+			    '`workspace` `gold` `fact_compras`'[Estatus Recepcion] = "Recibida"
+			)
+		displayFolder: 02. Compras
+		lineageTag: eeaa747c-f5ea-40a9-bfd9-cec8ce946cd8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Monto de órdenes de compra aún no recibidas (En Transito o Pendiente).
+	measure 'Compras en Tránsito o Pendientes' =
+			
+			CALCULATE(
+			    SUM('`workspace` `gold` `fact_compras`'[total_compra]),
+			    '`workspace` `gold` `fact_compras`'[Estatus Recepcion] IN {"En Transito", "Pendiente"}
+			)
+		displayFolder: 02. Compras
+		lineageTag: edbe54c9-ade0-4be0-98b6-fdc8f5ca6c32
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Existencia física promedio disponible en almacén a lo largo de los cortes del periodo.
+	measure 'Stock Promedio' =
+			
+			AVERAGE('`workspace` `gold` `fact_inventario`'[stock_disponible])
+		displayFolder: 03. Inventario
+		lineageTag: c66da2a1-8975-44f7-94ac-a8b5faa6222e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Valor monetario promedio del inventario almacenado en el periodo seleccionado.
+	measure 'Valor Inventario Promedio' =
+			
+			AVERAGE('`workspace` `gold` `fact_inventario`'[valor_total_inventario])
+		displayFolder: 03. Inventario
+		lineageTag: a7f11774-dfa0-4b2c-aa6b-b6eb7baace4d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Cantidad de registros donde el stock disponible cayó por debajo del stock mínimo establecido.
+	measure 'Alertas Bajo Stock' =
+			
+			SUM('`workspace` `gold` `fact_inventario`'[flag_bajo_stock])
+		formatString: 0
+		displayFolder: 03. Inventario
+		lineageTag: df3f97d6-b068-4643-ab6c-d1c959927f0e
+
+	/// Porcentaje de cortes de inventario que presentaron nivel crítico por debajo del mínimo.
+	measure '% Registros Bajo Stock' =
+			
+			DIVIDE([Alertas Bajo Stock], COUNTROWS('`workspace` `gold` `fact_inventario`'), 0)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 03. Inventario
+		lineageTag: 2c8d01cb-30d4-463a-b2c1-72adb8c38854
+
+	/// Diferencia directa entre ingresos por ventas netas y egresos por compras totales en el periodo.
+	measure 'Flujo Operativo Neto' =
+			
+			[Ventas Netas] - [Compras Totales]
+		formatString: \$#,0.00;-\$#,0.00;\$#,0.00
+		displayFolder: 04. Rentabilidad y Tiempo
+		lineageTag: 2d6bddbb-a3f3-4e41-9665-1092f2f93126
+
+		annotation PBI_FormatHint = {"currencyCulture":"es-MX"}
+
+	/// Porcentaje que representa el flujo operativo neto sobre las ventas netas.
+	measure 'Margen Operativo %' =
+			
+			DIVIDE([Flujo Operativo Neto], [Ventas Netas], 0)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 04. Rentabilidad y Tiempo
+		lineageTag: 3b5604d5-f14f-46ee-99df-04ddf3ffd067
+
+	/// Importe de ventas netas correspondiente al mes calendario inmediato anterior.
+	measure 'Ventas Mes Anterior' =
+			
+			CALCULATE(
+			    [Ventas Netas],
+			    DATEADD('`workspace` `gold` `dim_calendario`'[Fecha], -1, MONTH)
+			)
+		formatString: \$#,0.00;-\$#,0.00;\$#,0.00
+		displayFolder: 04. Rentabilidad y Tiempo
+		lineageTag: 6498ed94-ad1f-4b8f-a305-6f32d13bea34
+
+		annotation PBI_FormatHint = {"currencyCulture":"es-MX"}
+
+	/// Porcentaje de crecimiento o caída de las ventas netas frente al mes anterior (Month-over-Month).
+	measure 'Variación Ventas MoM %' =
+			
+			DIVIDE([Ventas Netas] - [Ventas Mes Anterior], [Ventas Mes Anterior], 0)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 04. Rentabilidad y Tiempo
+		lineageTag: ecf0bbbf-80b7-4376-bc35-655f47c25827
+
+	/// Número de veces que se vende y repone el inventario promedio en el periodo (Unidades Vendidas / Stock Promedio).
+	measure 'Índice Rotación Inventario' =
+			
+			DIVIDE([Unidades Vendidas], [Stock Promedio], 0)
+		displayFolder: 03. Inventario
+		lineageTag: 902e29e0-978d-40d6-911a-6052a9dd9c6a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Posición del producto dentro de su propia categoría según su velocidad de rotación (1 = mayor rotación).
+	measure 'Ranking Rotación por Categoría' =
+			
+			IF(
+			    ISINSCOPE('`workspace` `gold` `dim_productos`'[Producto]),
+			    RANKX(
+			        ALLSELECTED('`workspace` `gold` `dim_productos`'[Producto]),
+			        [Índice Rotación Inventario],
+			        ,
+			        DESC,
+			        DENSE
+			    )
+			)
+		formatString: 0
+		displayFolder: 03. Inventario
+		lineageTag: b2f13161-aa6f-407d-a8e9-820a6af91cd9
+
+	/// Precio unitario más bajo registrado en órdenes de compra para el producto seleccionado.
+	measure 'Costo Compra Mínimo' =
+			
+			MIN('`workspace` `gold` `fact_compras`'[Costo Unitario])
+		formatString: \$#,0.00;-\$#,0.00;\$#,0.00
+		displayFolder: 02. Compras
+		lineageTag: 2ab020a5-4763-4782-9d61-7d9cec8831a9
+
+		annotation PBI_FormatHint = {"currencyCulture":"es-MX"}
+
+	/// Precio unitario más alto registrado en órdenes de compra para el producto seleccionado.
+	measure 'Costo Compra Máximo' =
+			
+			MAX('`workspace` `gold` `fact_compras`'[Costo Unitario])
+		formatString: \$#,0.00;-\$#,0.00;\$#,0.00
+		displayFolder: 02. Compras
+		lineageTag: f92005ed-34b7-4b18-8753-66fc58290a4f
+
+		annotation PBI_FormatHint = {"currencyCulture":"es-MX"}
+
+	/// Porcentaje de fluctuación entre el costo máximo y mínimo de compra de un producto.
+	measure 'Variación Costo %' =
+			
+			DIVIDE(
+			    [Costo Compra Máximo] - [Costo Compra Mínimo],
+			    [Costo Compra Mínimo],
+			    0
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 02. Compras
+		lineageTag: c04b4cda-8353-4b82-a73b-f28cad361613
+
+	/// Desviación estándar de los costos unitarios de compra; mide qué tanto oscila el precio.
+	measure 'Volatilidad Costo (DesvEst)' =
+			
+			STDEV.P('`workspace` `gold` `fact_compras`'[Costo Unitario])
+		formatString: \$#,0.00;-\$#,0.00;\$#,0.00
+		displayFolder: 02. Compras
+		lineageTag: bdf70c60-0440-4ce2-be0d-be212aae84f0
+
+		annotation PBI_FormatHint = {"currencyCulture":"es-MX"}
+
+	/// Días estimados que durará el stock promedio actual al ritmo de venta diaria del periodo.
+	measure 'Días de Cobertura Inventario' = ```
+			
+			VAR DiasPeriodo = DISTINCTCOUNT('`workspace` `gold` `dim_calendario`'[Fecha])
+			VAR VentaDiariaPromedio = DIVIDE([Unidades Vendidas], DiasPeriodo, 0)
+			RETURN
+			DIVIDE([Stock Promedio], VentaDiariaPromedio, 0)
+			
+			```
+		displayFolder: 03. Inventario
+		lineageTag: dc83712e-ec3c-4f1d-936f-ef4569e641e8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Costo unitario promedio ponderado pagado por producto (Compras Totales / Unidades Compradas).
+	measure 'Costo Promedio Compra' =
+			
+			DIVIDE([Compras Totales], [Unidades Compradas], 0)
+		formatString: \$#,0.00;-\$#,0.00;\$#,0.00
+		displayFolder: 02. Compras
+		lineageTag: 9246fc78-5cbd-4483-ad83-866bc1bc063f
+
+		annotation PBI_FormatHint = {"currencyCulture":"es-MX"}
+
+	/// Ganancia bruta obtenida sobre las unidades vendidas, restando su costo promedio real de compra.
+	measure 'Utilidad Bruta Real' =
+			
+			SUMX(
+			    '`workspace` `gold` `dim_productos`',
+			    [Ventas Netas] - ([Unidades Vendidas] * [Costo Promedio Compra])
+			)
+		formatString: \$#,0.00;-\$#,0.00;\$#,0.00
+		displayFolder: 04. Rentabilidad y Tiempo
+		lineageTag: a7966187-eb07-4900-af93-b59109401d3e
+
+		annotation PBI_FormatHint = {"currencyCulture":"es-MX"}
+
+	/// Porcentaje de utilidad bruta real sobre las ventas netas del producto.
+	measure 'Margen Bruto Real %' =
+			
+			DIVIDE([Utilidad Bruta Real], [Ventas Netas], 0)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 04. Rentabilidad y Tiempo
+		lineageTag: d18fe6d3-bde9-4f8d-ba8f-978f3500ec88
+
+	/// Porcentaje acumulado de ingresos ordenados de mayor a menor para identificar el 80/20 de clientes.
+	measure '% Ventas Acumuladas Clientes (Pareto)' = ```
+			
+			VAR VentaActual = [Ventas Netas]
+			VAR VentasTotales = 
+			    CALCULATE(
+			        [Ventas Netas],
+			        ALLSELECTED('`workspace` `gold` `dim_clientes`'[Cliente])
+			    )
+			VAR VentasAcumuladas = 
+			    SUMX(
+			        FILTER(
+			            ALLSELECTED('`workspace` `gold` `dim_clientes`'[Cliente]),
+			            [Ventas Netas] >= VentaActual
+			        ),
+			        [Ventas Netas]
+			    )
+			RETURN
+			DIVIDE(VentasAcumuladas, VentasTotales, 0)
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 01. Ventas
+		lineageTag: b21ba1e6-a5f0-48a1-a119-5d7b925ea30d
+
+	/// Porcentaje acumulado de ingresos ordenados de mayor a menor para identificar el 80/20 de productos.
+	measure '% Ventas Acumuladas Producto (Pareto)' = ```
+			
+			VAR VentaActual = [Ventas Netas]
+			VAR VentasTotales = CALCULATE([Ventas Netas], ALLSELECTED('`workspace` `gold` `dim_productos`'))
+			VAR VentasAcumuladas = 
+			    SUMX(
+			        FILTER(
+			            ALLSELECTED('`workspace` `gold` `dim_productos`'),
+			            [Ventas Netas] >= VentaActual
+			        ),
+			        [Ventas Netas]
+			    )
+			RETURN
+			DIVIDE(VentasAcumuladas, VentasTotales, 0)
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 01. Ventas
+		lineageTag: 536d9c63-1ae2-4741-ae88-495117e03bb4
+
+	/// Porcentaje del monto total vendido que terminó cancelado frente al total bruto cotizado.
+	measure '% Tasa Cancelación' =
+			
+			DIVIDE(
+			    [Ventas Canceladas],
+			    [Ventas Netas] + [Ventas Canceladas],
+			    0
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 01. Ventas
+		lineageTag: e37e5ddc-96bb-4bbd-a94b-8b2a0fc290af
+
+	/// Segmenta a los clientes en Clase A (generan el 80% de ventas), Clase B (15% siguiente) y Clase C (5% restante).
+	measure 'Clasificación Pareto Cliente' = ```
+			
+			IF(
+			    ISINSCOPE('`workspace` `gold` `dim_clientes`'[Cliente]),
+			    SWITCH(
+			        TRUE(),
+			        [% Ventas Acumuladas Clientes (Pareto)] <= 0.80, "A - Vitales (80%)",
+			        [% Ventas Acumuladas Clientes (Pareto)] <= 0.95, "B - Importantes (15%)",
+			        "C - Triviales (5%)"
+			    )
+			)
+			
+			```
+		displayFolder: 01. Ventas
+		lineageTag: 7cc4a641-d644-4feb-b938-253a2bed6436
+
+	/// Costo unitario promedio pagado a todos los proveedores por un mismo producto (referencia base).
+	measure 'Costo Mercado Producto' =
+			
+			CALCULATE(
+			    [Costo Promedio Compra],
+			    ALL('`workspace` `gold` `dim_proveedores`')
+			)
+		formatString: \$#,0.00;-\$#,0.00;\$#,0.00
+		displayFolder: 02. Compras
+		lineageTag: 2189b55c-bc46-46b6-b8e0-98c97b579f93
+
+		annotation PBI_FormatHint = {"currencyCulture":"es-MX"}
+
+	/// Dinero ahorrado (si es positivo) o sobrecosto pagado (si es negativo) por cada proveedor frente al promedio del mercado.
+	measure 'Ahorro vs Mercado ($)' =
+			
+			SUMX(
+			    CROSSJOIN(
+			        VALUES('`workspace` `gold` `dim_proveedores`'[id_proveedor]),
+			        VALUES('`workspace` `gold` `dim_productos`'[sku_producto])
+			    ),
+			    VAR CostoProv = [Costo Promedio Compra]
+			    VAR CostoMerc = [Costo Mercado Producto]
+			    VAR Unidades = [Unidades Compradas]
+			    RETURN
+			    IF(
+			        NOT ISBLANK(CostoProv) && Unidades > 0,
+			        (CostoMerc - CostoProv) * Unidades,
+			        0
+			    )
+			)
+		formatString: \$#,0.00;-\$#,0.00;\$#,0.00
+		displayFolder: 02. Compras
+		lineageTag: 9b430685-1195-42ac-b555-5d93d2053f0a
+
+		annotation PBI_FormatHint = {"currencyCulture":"es-MX"}
+
+	/// Porcentaje de ahorro o sobrecosto que representa un proveedor respecto al total comprado con él.
+	measure 'Índice Ahorro Proveedor %' =
+			
+			DIVIDE([Ahorro vs Mercado ($)], [Compras Totales], 0)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 02. Compras
+		lineageTag: 27d9aca1-2d43-4c64-811f-abe41b967b06
+
+	partition _measure = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Column1"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_ResultType = Table
+

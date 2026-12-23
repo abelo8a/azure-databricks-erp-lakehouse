@@ -1,0 +1,60 @@
+table '`workspace` `gold` `dim_clientes`'
+	lineageTag: 1779c571-0908-402e-8b87-28013cdfb8d3
+
+	column sk_cliente
+		dataType: int64
+		formatString: 0
+		lineageTag: 3222c3cc-f230-436e-b11a-0c107d298421
+		summarizeBy: none
+		sourceColumn: sk_cliente
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_cliente
+		dataType: string
+		lineageTag: d563ea28-1478-46bd-ba46-d58ad674c0c4
+		summarizeBy: none
+		sourceColumn: id_cliente
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cliente
+		dataType: string
+		lineageTag: e290ecd5-0ee8-4cdd-bc17-e267a916d2c0
+		summarizeBy: none
+		sourceColumn: Cliente
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sector
+		dataType: string
+		lineageTag: c33a9622-d5fa-4c80-8adc-2b8997a183f8
+		summarizeBy: none
+		sourceColumn: Sector
+
+		annotation SummarizationSetBy = Automatic
+
+	column _fecha_carga_gold
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: c206c010-34cc-4219-ab32-46b001d88192
+		summarizeBy: none
+		sourceColumn: _fecha_carga_gold
+
+		variation Variation
+			isDefault
+			relationship: c36a32f6-2e60-4127-98ef-4d5b71a3c0fc
+			defaultHierarchy: LocalDateTable_66020870-8d25-440a-bc3f-f1d86df61372.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition '`workspace` `gold` `dim_clientes`' = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs("dbc-791bb65a-bf51.cloud.databricks.com", "/sql/1.0/warehouses/c71c6b52556fa07c", [Catalog="workspace", Database="gold", QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation="2.0", Protocol=null]),
+				    dim_clientes_gold_workspace_Table = Source{[Item="dim_clientes",Schema="gold",Catalog="workspace",Kind="Table"]}[Data],
+				    #"Renamed Columns" = Table.RenameColumns(dim_clientes_gold_workspace_Table,{{"razon_social_cliente", "Cliente"}, {"sector_cliente", "Sector"}})
+				in
+				    #"Renamed Columns"
+
