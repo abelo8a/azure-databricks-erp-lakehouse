@@ -49,6 +49,17 @@ El flujo completo se orquesta mediante un **Databricks Workflow** (`job_erp_meda
 
 ---
 
+## 📊 Power BI Executive Report: ERP Supply Chain & Sales Control Tower
+
+Reporte ejecutivo conectado directamente a la capa Gold (`workspace.gold`) en Azure Databricks mediante **34 medidas DAX** documentadas en [`powerbi/DAX.md`](powerbi/DAX.md).
+
+### 1. Executive Overview
+![Executive Overview](docs/images/pbi_executive_overview.png)
+
+### 2. Partners & Logistics
+![Partners & Logistics](docs/images/pbi_partners_logistics.png)
+
+
 ## Estructura del Repositorio
 
 ```text
@@ -83,3 +94,4 @@ azure-databricks-erp-lakehouse/
 1. **Configuración Inicial:** Ejecuta `notebooks/00_setup/01_create_catalog_schemas.sql` para crear los esquemas (`landing`, `bronze`, `silver`, `gold`) y el volumen `raw_csv_files`.
 2. **Generación de Datos:** Ejecuta los scripts en `data_generator/` ajustando `ANIO` y `MES` (ej. `202610`, `202611`) para depositar los CSVs en `/Volumes/workspace/landing/raw_csv_files/`.
 3. **Ejecución del Pipeline:** Lanza el Job `job_erp_medallion_incremental` indicando el parámetro `p_periodo` deseado.
+
