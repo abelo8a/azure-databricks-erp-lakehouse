@@ -2,130 +2,97 @@
 
 🌐 **Idioma / Language:** [🇺🇸 English](README.md) | [🇲🇽 Español](README.es.md)
 
-Proyecto integral (*end-to-end*) de Ingeniería de Datos e Inteligencia de Negocios desarrollado en **Azure Databricks** utilizando **Unity Catalog**, **Delta Lake**, **PySpark** y **Databricks SQL**.
+Proyecto *end-to-end* de Ingeniería de Datos e Inteligencia de Negocios construido en **Azure Databricks** utilizando **Unity Catalog**, **Delta Lake**, **PySpark**, **Lakeflow Declarative Pipelines** y **Databricks SQL**.
 
-El pipeline simula la extracción diaria/mensual de reportes planos desnormalizados (archivos CSV) provenientes de cinco dominios centrales de un ERP (**Ventas**, **Compras**, **Inventario**, **Clientes** y **Proveedores**) y los transforma a través de una **Arquitectura Medallion (Bronze → Silver → Gold)** hacia un **Esquema Galaxia (Modelo Constelación)** idempotente e incremental, listo para el análisis ejecutivo en **Power BI**.
+El pipeline simula la extracción diaria/mensual de reportes planos desnormalizados (archivos CSV) provenientes de cinco dominios centrales de un ERP (**Ventas**, **Compras**, **Inventario**, **Clientes** y **Proveedores**) y los transforma mediante una **Arquitectura Medallion (Bronze → Silver → Gold)** hacia un **Esquema Galaxia (Modelo Constelación)** idempotente e incremental, listo para analítica ejecutiva en **Power BI**.
 
 ---
 
 ## Arquitectura y Flujo de Datos
 
-```text
-[CSVs Planos ERP] ──► [Landing Volume] ──► [Capa Bronze] ────► [Capa Silver] ────► [Capa Gold] ─────► [Power BI / BI]
- (Ventas, Compras,    (Unity Catalog)      (Batch + Auto       (Casteo, Dedup,     (Esquema Estrella/    (Analítica
-  Inventario, Maestros)                     Loader / Evolución  SCD Tipo 2, Liquid  Constelación +        Ejecutiva)
-                                            de Esquema)         Clustering, Seg.)   MERGE)
-```
+* **Ingesta (`Landing Volume` → `Bronze`):** Archivos CSV planos de Ventas, Compras, Inventario y Maestros aterrizan en Unity Catalog y se ingieren mediante carga batch parametrizada y streaming incremental con Auto Loader + evolución de esquema.
+* **Transformación y Gobierno (`Bronze` → `Silver`):** Casteo estricto, deduplicación, cuarentena de errores, historial **SCD Type 2**, **Liquid Clustering** y seguridad fina (enmascaramiento de columnas y filtros por fila).
+* **Modelado Analítico (`Silver` → `Gold`):** Consolidación en **Esquema Galaxia (Estrella/Constelación)** con `MERGE INTO` incremental y **Vistas Materializadas** listas para **Power BI**.
 
 ### Decisiones Técnicas Clave
 * **Ingesta Dinámica e Incremental (Bronze):**
-  * **Batch Parametrizado (`01_bronze`):** Utiliza **Databricks Widgets** (`p_periodo`, `p_modo_escritura`) para ingerir archivos planos mensuales como `STRING` junto con columnas de auditoría y linaje (`_archivo_origen`, `_periodo_carga`, `_fecha_ingesta`).
-  * **Streaming con Auto Loader (`04_autoloader`):** Implementa `spark.readStream.format("cloudFiles")` con `pathGlobFilter`, `trigger(availableNow=True)` y `schemaEvolutionMode = "addNewColumns"` para la detección automatizada e incremental de archivos en las cinco entidades del ERP.
-* **Calidad de Datos, Cuarentena y Trazabilidad Histórica (Silver):**
-  * **Validación y Cuarentena (`02_silver`):** Estandariza textos, aplica conversión estricta de tipos de datos (`DATE`, `DECIMAL`, `INT`), deduplica registros por llaves de negocio y enruta filas inválidas hacia la tabla de auditoría `silver_cuarentena`.
-  * **SCD Tipo 2 Idempotente (`05_scd_type2`):** Rastrea cambios históricos de atributos a través de lotes mensuales (`202610`–`202612`) para `dim_clientes_scd2` y `dim_proveedores_scd2` mediante **comparación de hashes SHA-256 (`row_hash`)**, operaciones atómicas `MERGE INTO` de Delta y blindajes de idempotencia con `LEFT ANTI JOIN`.
-* **Optimización Delta Lake y Gobernanza Granular (`06_optimization_governance`):**
-  * **Liquid Clustering y Mantenimiento:** Reemplaza el particionamiento estático tradicional por agrupamiento dinámico `CLUSTER BY` (`fecha_venta`, `nombre_producto`), recuperación ante fallos mediante **Time Travel (`RESTORE TABLE`)** y limpieza física con **`VACUUM`** compatible con Serverless vía `TBLPROPERTIES`.
-  * **Seguridad en Unity Catalog:** Aplica enmascaramiento dinámico a nivel de columna (**Column-Level Masking / `SET MASK`**) sobre atributos financieros sensibles (`credit_limit`) y seguridad a nivel de fila (**Row-Level Security / `SET ROW FILTER`**) basada en pertenencia a grupos (`is_account_group_member()`).
-* **Actualizaciones Incrementales y Modelado Constelación (Gold):** Ejecuta operaciones `MERGE INTO` filtradas por periodo para consolidar datos maestros compartidos en **Dimensiones Conformadas** con llaves subrogadas (`sk_...`) vinculadas a tres tablas de hechos.
+  * **Batch Parametrizado (`01_bronze`):** Utiliza **Databricks Widgets** (`p_periodo`, `p_modo_escritura`) para ingerir archivos planos mensuales como `STRING` con linaje completo de auditoría (`_archivo_origen`, `_periodo_carga`, `_fecha_ingesta`).
+  * **Streaming Auto Loader (`04_autoloader`):** Implementa `spark.readStream.format("cloudFiles")` con `pathGlobFilter`, `trigger(availableNow=True)` y `schemaEvolutionMode = "addNewColumns"` para el descubrimiento automático e incremental de archivos en las cinco entidades del ERP.
+* **Calidad de Datos, Cuarentena e Historial (Silver):**
+  * **Validación y Cuarentena (`02_silver`):** Aplica casteo estricto de tipos de datos (`DATE`, `DECIMAL`, `INT`), deduplica registros por llaves de negocio y envía filas inválidas a `silver_cuarentena`.
+  * **SCD Type 2 Idempotente (`05_scd_type2`):** Rastrea cambios históricos en atributos a través de lotes mensuales (`202610`–`202612`) para `dim_clientes_scd2` y `dim_proveedores_scd2` mediante **comparación de hashes SHA-256 (`row_hash`)**, `MERGE INTO` atómico en Delta y guardas de idempotencia con `LEFT ANTI JOIN`.
+* **Optimización Delta Lake y Gobernanza Fina (`06_optimization_governance`):**
+  * **Liquid Clustering y Mantenimiento:** Reemplaza el particionamiento estático por `CLUSTER BY` dinámico (`fecha_venta`, `nombre_producto`), recuperación puntual mediante **Time Travel (`RESTORE TABLE`)** y gestión de retención **`VACUUM`** compatible con Serverless vía `TBLPROPERTIES`.
+  * **Seguridad en Unity Catalog:** Aplica **Enmascaramiento Dinámico a Nivel de Columna (`SET MASK`)** sobre atributos financieros sensibles (`credit_limit`) y **Seguridad a Nivel de Fila (`SET ROW FILTER`)** basada en membresía de grupos (`is_account_group_member()`).
+* **Lakeflow Declarative Pipelines (`07_lakeflow_dlt`):**
+  * **Motor Declarativo Medallion (`pyspark.pipelines`):** Reimplementa de forma declarativa el flujo completo Bronze → Silver → Gold sobre Serverless Compute (`pl_erp_medallion_lakeflow`), reemplazando checkpoints manuales y scripts `MERGE` por Auto Loader declarativo (`@dp.table`), reglas de calidad de datos integradas (`@dp.expect_or_drop`), **Auto CDC SCD Type 2** nativo (`dp.create_auto_cdc_flow`) y **Vistas Materializadas** incrementales (`@dp.materialized_view`).
+* **Upserts Incrementales y Modelado Constelación (Gold):** Ejecuta operaciones `MERGE INTO` filtradas por periodo para consolidar datos maestros compartidos en **Dimensiones Conformadas** con llaves subrogadas (`sk_...`) vinculadas a tres tablas de hechos.
 
 ---
 
 ## Modelo de Datos (Capa Gold)
 
 * **Tablas de Hechos (*Fact Tables*):**
-  * `fact_ventas`: Métricas comerciales, precios unitarios, descuentos e importes de órdenes.
+  * `fact_ventas`: Métricas comerciales, precios unitarios, descuentos e importes de venta.
   * `fact_compras`: Órdenes de compra, costos unitarios y estatus de recepción de proveedores.
-  * `fact_inventario`: Cortes diarios de inventario con existencias disponibles, umbrales mínimos, valuación y alertas de bajo inventario (`flag_bajo_stock`).
+  * `fact_inventario`: Fotografías diarias de inventario rastreando stock disponible, umbrales mínimos, valuación y alertas de bajo stock (`flag_bajo_stock`).
 * **Dimensiones Conformadas:**
-  * `dim_productos`: Catálogo maestro unificado de productos transversal a todos los módulos del ERP (`sk_producto`, `sku_producto`, `categoria`).
+  * `dim_productos`: Catálogo maestro unificado de productos entre todos los módulos (`sk_producto`, `sku_producto`, `categoria`).
   * `dim_almacenes`: Almacenes y centros de distribución (`sk_almacen`, `codigo_almacen`, `estado_ubicacion`).
   * `dim_calendario`: Dimensión de fechas generada dinámicamente (`sk_fecha`, año, mes, trimestre, día de la semana).
-* **Dimensiones Específicas y SCD Tipo 2:**
-  * `dim_clientes` / `dim_clientes_scd2`: Cartera de clientes empresariales B2B con trazabilidad histórica completa (`effective_from`, `effective_to`, `is_current`).
-  * `dim_proveedores` / `dim_proveedores_scd2`: Catálogo de proveedores mayoristas con historial de condiciones de pago y ubicación.
+* **Dimensiones Específicas y SCD Type 2:**
+  * `dim_clientes` / `dim_clientes_scd2`: Cartera de clientes empresariales B2B con trazabilidad histórica completa (`effective_from`, `effective_to`, `is_current` / `__START_AT`, `__END_AT`).
+  * `dim_proveedores` / `dim_proveedores_scd2`: Catálogo de proveedores y mayoristas con historial de condiciones de pago y ubicación.
 
 ---
 
-## Orquestación con Databricks Jobs
+## Orquestación y Pipelines Declarativos
 
-Todo el flujo de extremo a extremo se orquesta mediante un **Databricks Workflow** (`job_erp_medallion_incremental`) con ejecución paralela en la capa Silver y paso global de parámetros (`p_periodo`):
+### 1. Orquestación Imperativa: Databricks Workflows
+El pipeline batch principal se orquesta mediante un **Databricks Workflow** (`job_erp_medallion_incremental`) con ejecución en paralelo en la capa Silver y paso global de parámetros (`p_periodo`):
 
-![Databricks Medallion Job DAG](docs/databricks-medallion-job-dag.png)
+![Grafo Databricks Medallion Job](docs/databricks-medallion-job-dag.png)
 
----
+### 2. Orquestación Declarativa: Lakeflow Declarative Pipelines (DLT)
+El pipeline declarativo (`pl_erp_medallion_lakeflow`) resuelve automáticamente las dependencias entre los cinco dominios del ERP, aplica reglas de calidad de datos, rastrea el historial SCD Type 2 (`__START_AT`, `__END_AT`) y refresca las vistas materializadas de Gold en Serverless Compute:
+
+![Grafo Lakeflow Declarative Pipeline](docs/images/lakeflow_dlt_dag.png)
 
 ## 📊 Reporte Ejecutivo Power BI: ERP Supply Chain & Sales Control Tower
 
 Tablero ejecutivo conectado directamente a la capa Gold (`workspace.gold`) en Azure Databricks, impulsado por **34 medidas DAX** documentadas en [`powerbi/DAX.md`](powerbi/DAX.md).
 
 ### 1. Resumen Ejecutivo (*Executive Overview*)
-![Executive Overview](docs/images/pbi_executive_overview.png)
+![Resumen Ejecutivo](docs/images/pbi_executive_overview.png)
 
-### 2. Socios Comerciales y Logística (*Partners & Logistics*)
-![Partners & Logistics](docs/images/pbi_partners_logistics.png)
+### 2. Socios y Logística (*Partners & Logistics*)
+![Socios y Logística](docs/images/pbi_partners_logistics.png)
 
 ---
 
 ## Estructura del Repositorio
 
-```text
-azure-databricks-erp-lakehouse/
-├── README.md                                        # Documentación del proyecto (Inglés)
-├── README.es.md                                     # Documentación del proyecto (Español)
-├── .gitignore                                       # Excluye archivos temporales y CSVs crudos
-├── data_generator/                                  # Generadores de datos sintéticos ERP (Python)
-│   ├── generar_inventario.py
-│   ├── generar_ventas.py
-│   ├── generar_compras.py
-│   ├── generate_clientes_csv.py                     # Datos maestros mensuales de clientes (Oct–Dic 2026)
-│   └── generate_proveedores_csv.py                  # Datos maestros mensuales de proveedores (Oct–Dic 2026)
-├── notebooks/
-│   ├── 00_setup/
-│   │   └── 01_create_catalog_schemas.sql            # Creación de esquemas y Volume en Unity Catalog
-│   ├── 01_bronze/
-│   │   └── 01_ingest_erp_csv.py                     # Ingesta batch parametrizada hacia Bronze
-│   ├── 02_silver/
-│   │   ├── 01_clean_ventas.py                       # Limpieza de ventas, reglas de calidad y MERGE
-│   │   ├── 02_clean_compras.py                      # Limpieza de compras, reglas de calidad y MERGE
-│   │   └── 03_clean_inventario.py                   # Limpieza de inventario, reglas de calidad y MERGE
-│   ├── 03_gold/
-│   │   ├── 01_build_dimensions.ipynb                  # Carga completa de Dimensiones
-│   │   ├── 01_build_dimensions_incremental.ipynb      # Carga incremental MERGE de Dimensiones
-│   │   ├── 02_build_facts.ipynb                       # Carga completa de Tablas de Hechos
-│   │   └── 02_build_facts_incremental.ipynb         # Carga incremental MERGE de Tablas de Hechos
-│   ├── 04_autoloader/                               # Ingesta incremental por streaming (cloudFiles)
-│   │   ├── 01_autoloader_ventas.py
-│   │   ├── 02_autoloader_inventario.py
-│   │   ├── 03_autoloader_compras.py
-│   │   ├── 04_autoloader_clientes.py
-│   │   └── 05_autoloader_proveedores.py
-│   ├── 05_scd_type2/                                # Dimensiones Lentamente Cambiantes Tipo 2
-│   │   ├── 01_silver_scd2_clientes.py
-│   │   └── 02_silver_scd2_proveedores.py
-│   └── 06_optimization_governance/                  # Optimización de rendimiento y seguridad Unity Catalog
-│       ├── 01_optimize_ventas.py
-│       ├── 02_optimize_compras.py
-│       ├── 03_optimize_inventario.py
-│       └── 04_unity_catalog_security.py
-├── powerbi/                                         # Proyecto Power BI (PBIP) y modelo semántico
-│   ├── DAX.md                                       # Documentación completa de las 34 medidas DAX
-│   ├── erp_supply_chain_control_tower.pbip          # Archivo principal del proyecto Power BI
-│   ├── erp_supply_chain_control_tower.pbix          # Reporte descargable independiente
-│   ├── erp_supply_chain_control_tower.Report/       # Definición visual y diseño del reporte
-│   └── erp_supply_chain_control_tower.SemanticModel/# Modelo semántico TMDL, relaciones y DAX
-└── docs/                                            # Diagramas de arquitectura y evidencias de ejecución
-    ├── databricks-medallion-job-dag.png
-    └── images/
-        ├── pbi_executive_overview.png
-        └── pbi_partners_logistics.png
-```
+* `README.md` / `README.es.md`: Documentación del proyecto en inglés y español.
+* `.gitignore`: Excluye archivos temporales y CSV crudos.
+* `data_generator/`: Generadores sintéticos de datos ERP en Python (`generar_inventario.py`, `generar_ventas.py`, `generar_compras.py`, `generate_clientes_csv.py`, `generate_proveedores_csv.py`).
+* `notebooks/`:
+  * `00_setup/`: Configuración de esquemas y Volumen en Unity Catalog (`01_create_catalog_schemas.sql`).
+  * `01_bronze/`: Ingesta batch parametrizada hacia Bronze (`01_ingest_erp_csv.py`).
+  * `02_silver/`: Limpieza, reglas de calidad y `MERGE` para ventas, compras e inventario.
+  * `03_gold/`: Construcción full e incremental de dimensiones y tablas de hechos.
+  * `04_autoloader/`: Ingesta streaming incremental (`cloudFiles`) para las 5 entidades.
+  * `05_scd_type2/`: Dimensiones lentamente cambiantes tipo 2 (`dim_clientes_scd2`, `dim_proveedores_scd2`).
+  * `06_optimization_governance/`: Liquid Clustering, Time Travel, VACUUM y seguridad a nivel de fila/columna.
+  * `07_lakeflow_dlt/`: Pipeline declarativo (`pipeline/01_dlt_bronze_ingest.ipynb`, `02_dlt_silver_scd2.ipynb`, `03_dlt_gold_aggregates.ipynb`) y notebook de validación SQL (`04_dlt_validation_queries.ipynb`).
+* `powerbi/`: Proyecto Power BI (`erp_supply_chain_control_tower.pbip` / `.pbix`), modelo semántico TMDL y documentación de medidas en `DAX.md`.
+* `docs/`: Diagramas de arquitectura (`databricks-medallion-job-dag.png`) y evidencias visuales en `docs/images/` (`lakeflow_dlt_dag.png`, `pbi_executive_overview.png`, `pbi_partners_logistics.png`).
 
 ---
 
 ## Cómo Ejecutar el Proyecto
 
-1. **Configuración Inicial:** Ejecuta `notebooks/00_setup/01_create_catalog_schemas.sql` para crear los esquemas de Unity Catalog (`landing`, `bronze`, `silver`, `gold`) y el volumen `raw_csv_files`.
-2. **Generación de Datos:** Ejecuta los scripts en `data_generator/` configurando `ANIO` y `MES` (por ejemplo, `202610`, `202611`, `202612`) para depositar los archivos CSV en `/Volumes/workspace/landing/raw_csv_files/`.
-3. **Ejecución del Pipeline Principal:** Lanza el workflow `job_erp_medallion_incremental` especificando el parámetro `p_periodo` deseado.
-4. **Módulos Avanzados de Lakehouse:** Ejecuta los notebooks en `04_autoloader/`, `05_scd_type2/` y `06_optimization_governance/` para probar la ingesta con Auto Loader, trazabilidad histórica SCD2, Liquid Clustering, recuperación con Time Travel y políticas de seguridad a nivel de fila/columna en Unity Catalog.
+1. **Configuración Inicial:** Ejecuta `notebooks/00_setup/01_create_catalog_schemas.sql` para crear los esquemas en Unity Catalog (`landing`, `bronze`, `silver`, `gold`) y el volumen `raw_csv_files`.
+2. **Generación de Datos:** Ejecuta los scripts en `data_generator/` configurando `ANIO` y `MES` (por ejemplo, `202610`, `202611`, `202612`) para depositar los CSV en `/Volumes/workspace/landing/raw_csv_files/`.
+3. **Ejecución del Pipeline Principal:** Lanza el workflow `job_erp_medallion_incremental` especificando el parámetro `p_periodo` objetivo.
+4. **Módulos Avanzados del Lakehouse:** Ejecuta los notebooks en `04_autoloader/`, `05_scd_type2/` y `06_optimization_governance/` para probar la ingesta streaming, historial SCD2, Liquid Clustering, recuperación con Time Travel y seguridad por fila/columna en Unity Catalog.
+5. **Pipeline Declarativo Lakeflow:** Crea un ETL Pipeline (`pl_erp_medallion_lakeflow`) en Serverless Compute apuntando a `notebooks/07_lakeflow_dlt/pipeline/`, ejecútalo de extremo a extremo y verifica los resultados con `04_dlt_validation_queries.ipynb`.

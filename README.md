@@ -2,7 +2,7 @@
 
 🌐 **Idioma / Language:** [🇺🇸 English](README.md) | [🇲🇽 Español](README.es.md)
 
-End-to-end Data Engineering and Business Intelligence project built on **Azure Databricks** using **Unity Catalog**, **Delta Lake**, **PySpark**, and **Databricks SQL**.
+End-to-end Data Engineering and Business Intelligence project built on **Azure Databricks** using **Unity Catalog**, **Delta Lake**, **PySpark**, **Lakeflow Declarative Pipelines**, and **Databricks SQL**.
 
 The pipeline simulates the daily/monthly extraction of denormalized flat reports (CSV files) from five core ERP domains (**Sales**, **Purchasing**, **Inventory**, **Customers**, and **Suppliers**) and transforms them through a **Medallion Architecture (Bronze → Silver → Gold)** into an idempotent, incremental **Galaxy Schema (Constellation Model)** ready for executive reporting in **Power BI**.
 
@@ -28,6 +28,8 @@ The pipeline simulates the daily/monthly extraction of denormalized flat reports
   * **Liquid Clustering & Maintenance:** Replaces static partitioning with dynamic `CLUSTER BY` (`fecha_venta`, `nombre_producto`), point-in-time recovery via **Time Travel (`RESTORE TABLE`)**, and Serverless-compatible **`VACUUM`** retention management via `TBLPROPERTIES`.
   * **Unity Catalog Security:** Enforces dynamic **Column-Level Masking (`SET MASK`)** on sensitive financial attributes (`credit_limit`) and **Row-Level Security (`SET ROW FILTER`)** based on user group membership (`is_account_group_member()`).
 * **Incremental Upserts & Constellation Modeling (Gold):** Executes period-filtered `MERGE INTO` operations to consolidate shared master data into **Conformed Dimensions** with surrogate keys (`sk_...`) linked across three business fact tables.
+* **Lakeflow Declarative Pipelines (`07_lakeflow_dlt`):**
+  * **Declarative Medallion Engine (`pyspark.pipelines`):** Re-implements the end-to-end Bronze → Silver → Gold flow declaratively on Serverless Compute (`pl_erp_medallion_lakeflow`), replacing manual checkpoints and `MERGE` scripts with declarative Auto Loader (`@dp.table`), built-in data quality expectations (`@dp.expect_or_drop`), native **Auto CDC SCD Type 2** (`dp.create_auto_cdc_flow`), and incremental **Materialized Views** (`@dp.materialized_view`).
 
 ---
 
@@ -47,11 +49,18 @@ The pipeline simulates the daily/monthly extraction of denormalized flat reports
 
 ---
 
-## Orchestration with Databricks Jobs
+## Orchestration & Declarative Pipelines
 
-The entire end-to-end workflow is orchestrated via a **Databricks Workflow** (`job_erp_medallion_incremental`) featuring parallel execution in the Silver layer and global parameter passing (`p_periodo`):
+### 1. Imperative Orchestration: Databricks Workflows
+The core batch pipeline is orchestrated via a **Databricks Workflow** (`job_erp_medallion_incremental`) featuring parallel execution in the Silver layer and global parameter passing (`p_periodo`):
 
 ![Databricks Medallion Job DAG](docs/databricks-medallion-job-dag.png)
+
+### 2. Declarative Orchestration: Lakeflow Declarative Pipelines (DLT)
+The declarative pipeline (`pl_erp_medallion_lakeflow`) automatically resolves dependencies across all five ERP domains, enforces data quality expectations, tracks SCD Type 2 history (`__START_AT`, `__END_AT`), and refreshes Gold materialized views on Serverless Compute:
+
+![Lakeflow Declarative Pipeline DAG](docs/images/lakeflow_dlt_dag.png)
+
 
 ---
 
@@ -103,11 +112,17 @@ azure-databricks-erp-lakehouse/
 │   ├── 05_scd_type2/                                # Slowly Changing Dimensions Type 2
 │   │   ├── 01_silver_scd2_clientes.py
 │   │   └── 02_silver_scd2_proveedores.py
-│   └── 06_optimization_governance/                  # Performance tuning & Unity Catalog security
-│       ├── 01_optimize_ventas.py
-│       ├── 02_optimize_compras.py
-│       ├── 03_optimize_inventario.py
-│       └── 04_unity_catalog_security.py
+│   ├── 06_optimization_governance/                  # Performance tuning & Unity Catalog security
+│   │   ├── 01_optimize_ventas.py
+│   │   ├── 02_optimize_compras.py
+│   │   ├── 03_optimize_inventario.py
+│   │   └── 04_unity_catalog_security.py
+│   ├── 07_lakeflow_dlt/                             # Lakeflow Declarative Pipelines (DLT)
+│   │    ├── 04_dlt_validation_queries.ipynb          # Post-run SQL validation & reconciliation
+│   │    └── pipeline/                                # Pipeline source folder (pyspark.pipelines)
+│   │       ├── 01_dlt_bronze_ingest.ipynb
+│   │       ├── 02_dlt_silver_scd2.ipynb
+│   │       └── 03_dlt_gold_aggregates.ipynb
 ├── powerbi/                                         # Power BI Project (PBIP) & semantic model
 │   ├── DAX.md                                       # Complete documentation of all 34 DAX measures
 │   ├── erp_supply_chain_control_tower.pbip          # Power BI Project entry file
@@ -129,3 +144,5 @@ azure-databricks-erp-lakehouse/
 2. **Data Generation:** Run the scripts in `data_generator/` setting `ANIO` and `MES` (e.g., `202610`, `202611`, `202612`) to land CSV files into `/Volumes/workspace/landing/raw_csv_files/`.
 3. **Core Pipeline Execution:** Trigger the `job_erp_medallion_incremental` workflow specifying the target `p_periodo` parameter.
 4. **Advanced Lakehouse Modules:** Execute the notebooks in `04_autoloader/`, `05_scd_type2/`, and `06_optimization_governance/` to test streaming ingestion, historical SCD2 tracking, Liquid Clustering, Time Travel recovery, and Unity Catalog row/column security.
+5. **Declarative Lakeflow Pipeline:** Create an ETL Pipeline (`pl_erp_medallion_lakeflow`) on Serverless Compute pointing to `notebooks/07_lakeflow_dlt/pipeline/`, run it end-to-end, and verify outputs with `04_dlt_validation_queries.ipynb`.
+
