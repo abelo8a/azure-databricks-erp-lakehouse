@@ -61,6 +61,11 @@ The declarative pipeline (`pl_erp_medallion_lakeflow`) automatically resolves de
 
 ![Lakeflow Declarative Pipeline DAG](docs/images/lakeflow_dlt_dag.png)
 
+### 3. Hybrid Orchestration: Lakeflow + Unity Catalog Governance
+A production **Databricks Workflow** (`job_erp_lakeflow_governed`) chains the declarative pipeline with automated post-run security policies (`05_dlt_unity_catalog_security`), applying dynamic column masks and row-level filters on Serverless Compute:
+
+![Hybrid Lakeflow Governed Job](docs/images/job_lakeflow_governed.png)
+
 
 ---
 
@@ -117,12 +122,14 @@ azure-databricks-erp-lakehouse/
 │   │   ├── 02_optimize_compras.py
 │   │   ├── 03_optimize_inventario.py
 │   │   └── 04_unity_catalog_security.py
-│   ├── 07_lakeflow_dlt/                             # Lakeflow Declarative Pipelines (DLT)
-│   │    ├── 04_dlt_validation_queries.ipynb          # Post-run SQL validation & reconciliation
-│   │    └── pipeline/                                # Pipeline source folder (pyspark.pipelines)
-│   │       ├── 01_dlt_bronze_ingest.ipynb
-│   │       ├── 02_dlt_silver_scd2.ipynb
-│   │       └── 03_dlt_gold_aggregates.ipynb
+│   └── 07_lakeflow_dlt/                             # Lakeflow Declarative Pipelines (DLT)
+│       ├── 04_dlt_validation_queries.ipynb          # Post-run SQL validation & reconciliation
+│       ├── 05_dlt_unity_catalog_security.ipynb      # Post-run Column Mask & Row Filter governance
+│       └── pipeline/                                # Pipeline source folder (pyspark.pipelines)
+│           ├── 01_dlt_bronze_ingest.ipynb
+│           ├── 02_dlt_silver_scd2.ipynb
+│           └── 03_dlt_gold_aggregates.ipynb
+│
 ├── powerbi/                                         # Power BI Project (PBIP) & semantic model
 │   ├── DAX.md                                       # Complete documentation of all 34 DAX measures
 │   ├── erp_supply_chain_control_tower.pbip          # Power BI Project entry file
@@ -134,6 +141,8 @@ azure-databricks-erp-lakehouse/
     └── images/
         ├── pbi_executive_overview.png
         └── pbi_partners_logistics.png
+		└──lakeflow_dlt_dag.png
+		└──job_lakeflow_governed.png
 ```
 
 ---
@@ -144,5 +153,6 @@ azure-databricks-erp-lakehouse/
 2. **Data Generation:** Run the scripts in `data_generator/` setting `ANIO` and `MES` (e.g., `202610`, `202611`, `202612`) to land CSV files into `/Volumes/workspace/landing/raw_csv_files/`.
 3. **Core Pipeline Execution:** Trigger the `job_erp_medallion_incremental` workflow specifying the target `p_periodo` parameter.
 4. **Advanced Lakehouse Modules:** Execute the notebooks in `04_autoloader/`, `05_scd_type2/`, and `06_optimization_governance/` to test streaming ingestion, historical SCD2 tracking, Liquid Clustering, Time Travel recovery, and Unity Catalog row/column security.
-5. **Declarative Lakeflow Pipeline:** Create an ETL Pipeline (`pl_erp_medallion_lakeflow`) on Serverless Compute pointing to `notebooks/07_lakeflow_dlt/pipeline/`, run it end-to-end, and verify outputs with `04_dlt_validation_queries.ipynb`.
+5. **Declarative & Governed Lakeflow Pipeline:** Run the `job_erp_lakeflow_governed` workflow on Serverless Compute to execute `pl_erp_medallion_lakeflow` (`notebooks/07_lakeflow_dlt/pipeline/`) followed automatically by Unity Catalog security rules (`05_dlt_unity_catalog_security.ipynb`), and verify outputs with `04_dlt_validation_queries.ipynb`.
+
 
