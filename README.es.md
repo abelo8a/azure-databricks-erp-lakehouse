@@ -27,6 +27,9 @@ El pipeline simula la extracción diaria/mensual de reportes planos desnormaliza
 * **Lakeflow Declarative Pipelines (`07_lakeflow_dlt`):**
   * **Motor Declarativo Medallion (`pyspark.pipelines`):** Reimplementa de forma declarativa el flujo completo Bronze → Silver → Gold sobre Serverless Compute (`pl_erp_medallion_lakeflow`), reemplazando checkpoints manuales y scripts `MERGE` por Auto Loader declarativo (`@dp.table`), reglas de calidad de datos integradas (`@dp.expect_or_drop`), **Auto CDC SCD Type 2** nativo (`dp.create_auto_cdc_flow`) y **Vistas Materializadas** incrementales (`@dp.materialized_view`).
 * **Upserts Incrementales y Modelado Constelación (Gold):** Ejecuta operaciones `MERGE INTO` filtradas por periodo para consolidar datos maestros compartidos en **Dimensiones Conformadas** con llaves subrogadas (`sk_...`) vinculadas a tres tablas de hechos.
+* **KPIs Analíticos Avanzados (`08_window_functions`):**
+  * **Window Functions en Databricks SQL y PySpark (`01_gold_analytical_kpis`):** Materializa tablas ejecutivas en Gold (`gold_ventas_tendencia_mensual`, `gold_ranking_clientes_segmento`) calculando crecimiento mensual MoM (`LAG`), acumulados anuales y promedios móviles de 3 meses (`ROWS BETWEEN`), además de rankings de clientes por sector (`DENSE_RANK`) con porcentaje de participación.
+
 
 ---
 
@@ -58,10 +61,11 @@ El pipeline declarativo (`pl_erp_medallion_lakeflow`) resuelve automáticamente 
 
 ![Grafo Lakeflow Declarative Pipeline](docs/images/lakeflow_dlt_dag.png)
 
-### 3. Orquestación Híbrida: Lakeflow + Gobernanza Unity Catalog
-Un **Databricks Workflow** de producción (`job_erp_lakeflow_governed`) encadena el pipeline declarativo con políticas automatizadas de seguridad (`05_dlt_unity_catalog_security`), aplicando enmascaramiento dinámico de columnas y filtros por fila en Serverless Compute:
+### 3. Orquestación Híbrida End-to-End: Lakeflow + Gobernanza + KPIs Analíticos
+Un **Databricks Workflow** de 3 etapas (`job_erp_lakeflow_governed`) encadena el pipeline declarativo (`pl_erp_medallion_lakeflow`) con políticas automatizadas de seguridad en Unity Catalog (`05_dlt_unity_catalog_security`) y el cálculo de KPIs analíticos en Gold (`01_gold_analytical_kpis`) sobre Serverless Compute:
 
-![Job Híbrido Lakeflow y Gobernanza](docs/images/job_lakeflow_governed.png)
+![Job Híbrido End-to-End Lakeflow Gobernanza y KPIs](docs/images/job_lakeflow_governed.png)
+
 
 
 ## 📊 Reporte Ejecutivo Power BI: ERP Supply Chain & Sales Control Tower
@@ -92,6 +96,8 @@ Tablero ejecutivo conectado directamente a la capa Gold (`workspace.gold`) en Az
     * `07_lakeflow_dlt/`: Pipeline declarativo (`pipeline/01_dlt_bronze_ingest.ipynb`, `02_dlt_silver_scd2.ipynb`, `03_dlt_gold_aggregates.ipynb`), validación SQL (`04_dlt_validation_queries.ipynb`) y gobernanza Unity Catalog (`05_dlt_unity_catalog_security.ipynb`).
 * `powerbi/`: Proyecto Power BI (`erp_supply_chain_control_tower.pbip` / `.pbix`), modelo semántico TMDL y documentación de medidas en `DAX.md`.
 * `docs/`: Diagramas de arquitectura (`databricks-medallion-job-dag.png`) y evidencias visuales en `docs/images/` (`job_lakeflow_governed.png`, `lakeflow_dlt_dag.png`, `pbi_executive_overview.png`, `pbi_partners_logistics.png`).
+  * `08_window_functions/`: Cálculo de KPIs analíticos avanzados en Gold mediante funciones de ventana (`01_gold_analytical_kpis.ipynb`).
+
 
 
 ---
@@ -102,5 +108,5 @@ Tablero ejecutivo conectado directamente a la capa Gold (`workspace.gold`) en Az
 2. **Generación de Datos:** Ejecuta los scripts en `data_generator/` configurando `ANIO` y `MES` (por ejemplo, `202610`, `202611`, `202612`) para depositar los CSV en `/Volumes/workspace/landing/raw_csv_files/`.
 3. **Ejecución del Pipeline Principal:** Lanza el workflow `job_erp_medallion_incremental` especificando el parámetro `p_periodo` objetivo.
 4. **Módulos Avanzados del Lakehouse:** Ejecuta los notebooks en `04_autoloader/`, `05_scd_type2/` y `06_optimization_governance/` para probar la ingesta streaming, historial SCD2, Liquid Clustering, recuperación con Time Travel y seguridad por fila/columna en Unity Catalog.
-5. **Pipeline Declarativo y Gobernado Lakeflow:** Ejecuta el workflow `job_erp_lakeflow_governed` en Serverless Compute para correr `pl_erp_medallion_lakeflow` (`notebooks/07_lakeflow_dlt/pipeline/`) seguido automáticamente por las reglas de seguridad de Unity Catalog (`05_dlt_unity_catalog_security.ipynb`), y valida los resultados con `04_dlt_validation_queries.ipynb`.
+5. **Job Gobernado End-to-End (Lakeflow + Seguridad + KPIs):** Ejecuta el workflow `job_erp_lakeflow_governed` en Serverless Compute para correr `pl_erp_medallion_lakeflow` (`notebooks/07_lakeflow_dlt/pipeline/`), aplicar automáticamente las reglas de seguridad de Unity Catalog (`05_dlt_unity_catalog_security.ipynb`) y materializar los KPIs con Window Functions en Gold (`08_window_functions/01_gold_analytical_kpis.ipynb`).
 
