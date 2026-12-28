@@ -36,6 +36,8 @@ The pipeline simulates the daily/monthly extraction of denormalized flat reports
 * **Analytics Engineering, Data Quality & Lineage with dbt Core (`09_dbt_erp_gold`):**
   * **Modular SQL Transformations (`dbt-databricks`):** Materializes Gold tables in `workspace.gold` (`dbt_gold_ventas_mensuales`, `dbt_gold_clientes_top`) sourced from `workspace.silver` (`dlt_fact_ventas` and current records `__END_AT IS NULL` from `dlt_dim_clientes_scd2`) via `source()` with layer isolation (`dbt_gold_*`).
   * **Automated Testing & Lineage Docs (`schema.yml`):** Enforces data integrity with 6 declarative tests (`unique`, `not_null` via `dbt test`), builds an interactive metadata catalog and DAG lineage graph (`dbt docs generate`), and includes a [Step-by-Step Integration Guide](docs/guides/09_dbt_core_integration_guide.md).
+* **CI/CD & Infrastructure as Code (`databricks.yml` + `.github/workflows/`):**
+  * **Databricks Asset Bundles & GitHub Actions (`ci-cd-databricks.yml`):** Automates bundle validation (`databricks bundle validate`), data quality gating (`dbt test`) against Unity Catalog, and isolated environment deployments (`dev` ➔ `prod`) for `[prod] pl_erp_medallion_lakeflow` and `[prod] job_erp_lakeflow_governed`. See the [CI/CD Asset Bundles Guide](docs/guides/10_cicd_asset_bundles_guide.md).
 
 
 ---
@@ -148,6 +150,10 @@ azure-databricks-erp-lakehouse/
 │               ├── schema.yml
 │               ├── dbt_gold_ventas_mensuales.sql
 │               └── dbt_gold_clientes_top.sql
+├── databricks.yml                                   # Databricks Asset Bundles definition (dev / prod)
+├── .github/
+│   └── workflows/
+│       └── ci-cd-databricks.yml                     # Automated CI/CD workflow in GitHub Actions
 │
 │
 ├── powerbi/                                         # Power BI Project (PBIP) & semantic model
@@ -158,17 +164,22 @@ azure-databricks-erp-lakehouse/
 │   └── erp_supply_chain_control_tower.SemanticModel/# TMDL semantic model, relationships, and DAX
 └── docs/                               
     ├── guides/
-    │   └── 09_dbt_core_integration_guide.md             # Architecture diagrams and execution evidence
+	│   ├── 07_lakeflow_and_workflow_guide.md        # Lakeflow pipeline & hybrid workflow setup guide
+    │   ├── 09_dbt_core_integration_guide.md             # Architecture diagrams and execution evidence
+	│   └── 10_cicd_asset_bundles_guide.md           # CI/CD setup guide with Databricks Asset Bundles & GitHub Actions
     ├── databricks-medallion-job-dag.png
     └── images/
         ├── pbi_executive_overview.png
         ├── pbi_partners_logistics.png
 		├──lakeflow_dlt_dag.png
-		└──job_lakeflow_governed.png
+		├──job_lakeflow_governed.png
+		├── dbt_lineage_dag.png
+        └── github_actions_cicd.png
 ```
 ### Step-by-Step Setup Guides
 * **Module 07 — Lakeflow Declarative Pipelines & Hybrid Orchestration:** [Databricks UI Setup Guide (`pl_erp_medallion_lakeflow` & `job_erp_lakeflow_governed`)](docs/guides/07_lakeflow_and_workflow_guide.md).
 * **Module 09 — Gold Modeling, Data Quality Tests & Lineage with dbt Core:** [`dbt-databricks` Integration, Testing & DAG Docs Guide](docs/guides/09_dbt_core_integration_guide.md).
+* **Module 10 — CI/CD with Databricks Asset Bundles & GitHub Actions:** [Secrets Setup, `dbt test` Gate & Automated Deployment Guide](docs/guides/10_cicd_asset_bundles_guide.md).
 
 ---
 

@@ -32,6 +32,9 @@ El pipeline simula la extracción diaria/mensual de reportes planos desnormaliza
 * **Modelado Analítico, Pruebas y Linaje con dbt Core (`09_dbt_erp_gold`):**
   * **Transformaciones SQL Modulares (`dbt-databricks`):** Materializa tablas ejecutivas en `workspace.gold` (`dbt_gold_ventas_mensuales`, `dbt_gold_clientes_top`) leyendo desde `workspace.silver` (`dlt_fact_ventas` y registros vigentes `__END_AT IS NULL` de `dlt_dim_clientes_scd2`) mediante `source()` con aislamiento de capas (`dbt_gold_*`).
   * **Calidad Automatizada y Documentación (`schema.yml`):** Valida integridad referencial y unicidad con 6 pruebas declarativas (`unique`, `not_null` vía `dbt test`), genera catálogo de metadatos y grafo de linaje interactivo (`dbt docs generate`) y cuenta con su [Guía de Integración paso a paso](docs/guides/09_dbt_core_integration_guide.md).
+* **CI/CD e Infraestructura como Código (`databricks.yml` + `.github/workflows/`):**
+  * **Databricks Asset Bundles & GitHub Actions (`ci-cd-databricks.yml`):** Automatiza la validación de infraestructura (`databricks bundle validate`), la ejecución de pruebas de calidad de datos (`dbt test`) sobre Unity Catalog y el despliegue continuo aislado por entorno (`dev` ➔ `prod`) de `[prod] pl_erp_medallion_lakeflow` y `[prod] job_erp_lakeflow_governed`. Consulta la [Guía de CI/CD con Databricks Asset Bundles](docs/guides/10_cicd_asset_bundles_guide.md).
+
 
 
 ---
@@ -140,6 +143,10 @@ azure-databricks-erp-lakehouse/
 │               ├── schema.yml
 │               ├── dbt_gold_ventas_mensuales.sql
 │               └── dbt_gold_clientes_top.sql
+├── databricks.yml                                   # Definición de Databricks Asset Bundles (dev / prod)
+├── .github/
+│   └── workflows/
+│       └── ci-cd-databricks.yml                     # Pipeline CI/CD automatizado en GitHub Actions
 ├── powerbi/                                         # Proyecto Power BI (PBIP) y modelo semántico
 │   ├── DAX.md                                       # Documentación completa de las 34 medidas DAX
 │   ├── erp_supply_chain_control_tower.pbip          # Archivo principal de proyecto Power BI
@@ -149,19 +156,22 @@ azure-databricks-erp-lakehouse/
 └── docs/                                            # Guías paso a paso, diagramas y evidencias
     ├── guides/
     │   ├── 07_lakeflow_and_workflow_guide.md        # Guía de configuración de Lakeflow y Workflow híbrido
-    │   └── 09_dbt_core_integration_guide.md         # Guía de integración, tests y linaje con dbt Core
+    │   ├── 09_dbt_core_integration_guide.md         # Guía de integración, tests y linaje con dbt Core
+	│   └── 10_cicd_asset_bundles_guide.md           # Guía de CI/CD con Databricks Asset Bundles y GitHub Actions
     ├── databricks-medallion-job-dag.png
     └── images/
         ├── pbi_executive_overview.png
         ├── pbi_partners_logistics.png
         ├── lakeflow_dlt_dag.png
         ├── job_lakeflow_governed.png
-        └── dbt_lineage_dag.png
+        ├── dbt_lineage_dag.png
+		└── github_actions_cicd.png
 ```
 
 ### Guías de Configuración Paso a Paso
 * **Módulo 07 — Lakeflow Declarative Pipelines y Orquestación Híbrida:** [Guía de configuración en Databricks UI (`pl_erp_medallion_lakeflow` y `job_erp_lakeflow_governed`)](docs/guides/07_lakeflow_and_workflow_guide.md).
 * **Módulo 09 — Modelado Gold, Tests y Linaje con dbt Core:** [Guía de integración con `dbt-databricks`, pruebas y documentación DAG](docs/guides/09_dbt_core_integration_guide.md).
+* **Módulo 10 — CI/CD con Databricks Asset Bundles y GitHub Actions:** [Guía de configuración de secretos, validación `dbt test` y despliegue automatizado](docs/guides/10_cicd_asset_bundles_guide.md).
 
 
 ---
