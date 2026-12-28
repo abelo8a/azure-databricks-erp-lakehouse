@@ -29,6 +29,9 @@ El pipeline simula la extracción diaria/mensual de reportes planos desnormaliza
 * **Upserts Incrementales y Modelado Constelación (Gold):** Ejecuta operaciones `MERGE INTO` filtradas por periodo para consolidar datos maestros compartidos en **Dimensiones Conformadas** con llaves subrogadas (`sk_...`) vinculadas a tres tablas de hechos.
 * **KPIs Analíticos Avanzados (`08_window_functions`):**
   * **Window Functions en Databricks SQL y PySpark (`01_gold_analytical_kpis`):** Materializa tablas ejecutivas en Gold (`gold_ventas_tendencia_mensual`, `gold_ranking_clientes_segmento`) calculando crecimiento mensual MoM (`LAG`), acumulados anuales y promedios móviles de 3 meses (`ROWS BETWEEN`), además de rankings de clientes por sector (`DENSE_RANK`) con porcentaje de participación.
+* **Modelado Analítico, Pruebas y Linaje con dbt Core (`09_dbt_erp_gold`):**
+  * **Transformaciones SQL Modulares (`dbt-databricks`):** Materializa tablas ejecutivas en `workspace.gold` (`dbt_gold_ventas_mensuales`, `dbt_gold_clientes_top`) leyendo desde `workspace.silver` (`dlt_fact_ventas` y registros vigentes `__END_AT IS NULL` de `dlt_dim_clientes_scd2`) mediante `source()` con aislamiento de capas (`dbt_gold_*`).
+  * **Calidad Automatizada y Documentación (`schema.yml`):** Valida integridad referencial y unicidad con 6 pruebas declarativas (`unique`, `not_null` vía `dbt test`), genera catálogo de metadatos y grafo de linaje interactivo (`dbt docs generate`) y cuenta con su [Guía de Integración paso a paso](docs/guides/09_dbt_core_integration_guide.md).
 
 
 ---

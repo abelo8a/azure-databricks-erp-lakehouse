@@ -32,6 +32,9 @@ The pipeline simulates the daily/monthly extraction of denormalized flat reports
   * **Declarative Medallion Engine (`pyspark.pipelines`):** Re-implements the end-to-end Bronze → Silver → Gold flow declaratively on Serverless Compute (`pl_erp_medallion_lakeflow`), replacing manual checkpoints and `MERGE` scripts with declarative Auto Loader (`@dp.table`), built-in data quality expectations (`@dp.expect_or_drop`), native **Auto CDC SCD Type 2** (`dp.create_auto_cdc_flow`), and incremental **Materialized Views** (`@dp.materialized_view`).
   * **Advanced Analytical KPIs (`08_window_functions`):**
   * **Databricks SQL & PySpark Window Functions (`01_gold_analytical_kpis`):** Materializes executive Gold tables (`gold_ventas_tendencia_mensual`, `gold_ranking_clientes_segmento`) computing Month-over-Month growth (`LAG`), annual running totals and 3-month rolling averages (`ROWS BETWEEN`), and intra-sector customer rankings (`DENSE_RANK`) with share percentages.
+* **Analytics Engineering, Data Quality & Lineage with dbt Core (`09_dbt_erp_gold`):**
+  * **Modular SQL Transformations (`dbt-databricks`):** Materializes Gold tables in `workspace.gold` (`dbt_gold_ventas_mensuales`, `dbt_gold_clientes_top`) sourced from `workspace.silver` (`dlt_fact_ventas` and current records `__END_AT IS NULL` from `dlt_dim_clientes_scd2`) via `source()` with layer isolation (`dbt_gold_*`).
+  * **Automated Testing & Lineage Docs (`schema.yml`):** Enforces data integrity with 6 declarative tests (`unique`, `not_null` via `dbt test`), builds an interactive metadata catalog and DAG lineage graph (`dbt docs generate`), and includes a [Step-by-Step Integration Guide](docs/guides/09_dbt_core_integration_guide.md).
 
 
 ---
@@ -133,8 +136,17 @@ azure-databricks-erp-lakehouse/
 │   │        ├── 01_dlt_bronze_ingest.ipynb
 │   │        ├── 02_dlt_silver_scd2.ipynb
 │   │        └── 03_dlt_gold_aggregates.ipynb
-│   └── 08_window_functions/                         # Gold analytical KPIs using Window Functions
-│        └── 01_gold_analytical_kpis.ipynb            # MoM growth (LAG), rolling totals, DENSE_RANK│
+│   ├── 08_window_functions/                         # Gold analytical KPIs using Window Functions
+│   │     └── 01_gold_analytical_kpis.ipynb            # MoM growth (LAG), rolling totals, DENSE_RANK│
+│   └── 09_dbt_erp_gold/
+│       ├── dbt_project.yml
+│       ├── profiles.yml.example
+│       └── models/
+│           └── gold/
+│               ├── sources.yml
+│               ├── schema.yml
+│               ├── dbt_gold_ventas_mensuales.sql
+│               └── dbt_gold_clientes_top.sql
 │
 │
 ├── powerbi/                                         # Power BI Project (PBIP) & semantic model
@@ -143,12 +155,14 @@ azure-databricks-erp-lakehouse/
 │   ├── erp_supply_chain_control_tower.pbix          # Standalone downloadable report
 │   ├── erp_supply_chain_control_tower.Report/       # Report layout and visuals definition
 │   └── erp_supply_chain_control_tower.SemanticModel/# TMDL semantic model, relationships, and DAX
-└── docs/                                            # Architecture diagrams and execution evidence
+└── docs/                               
+    ├── guides/
+    │   └── 09_dbt_core_integration_guide.md             # Architecture diagrams and execution evidence
     ├── databricks-medallion-job-dag.png
     └── images/
         ├── pbi_executive_overview.png
-        └── pbi_partners_logistics.png
-		└──lakeflow_dlt_dag.png
+        ├── pbi_partners_logistics.png
+		├──lakeflow_dlt_dag.png
 		└──job_lakeflow_governed.png
 ```
 
