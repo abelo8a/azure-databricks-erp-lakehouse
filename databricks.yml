@@ -1,0 +1,58 @@
+bundle:
+  name: azure-databricks-erp-lakehouse
+
+variables:
+  catalog_name:
+    description: "Catálogo de Unity Catalog destino"
+    default: workspace
+  warehouse_id:
+    description: "ID del SQL Warehouse Serverless"
+    default: c71c6b52556fa07c
+
+resources:
+  pipelines:
+    pl_erp_medallion_lakeflow:
+      name: "[${bundle.target}] pl_erp_medallion_lakeflow"
+      catalog: ${var.catalog_name}
+      target: bronze
+      serverless: true
+      continuous: false
+      libraries:
+        - notebook:
+            path: ./notebooks/07_lakeflow_dlt/pipeline/01_dlt_bronze_ingest.ipynb
+        - notebook:
+            path: ./notebooks/07_lakeflow_dlt/pipeline/02_dlt_silver_scd2.ipynb
+        - notebook:
+            path: ./notebooks/07_lakeflow_dlt/pipeline/03_dlt_gold_aggregates.ipynb
+
+  jobs:
+    job_erp_lakeflow_governed:
+      name: "[${bundle.target}] job_erp_lakeflow_governed"
+      tasks:
+        - task_key: run_lakeflow_medallion_pipeline
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.pl_erp_medallion_lakeflow.id}
+
+        - task_key: apply_unity_catalog_governance
+          depends_on:
+            - task_key: run_lakeflow_medallion_pipeline
+          notebook_task:
+            notebook_path: ./notebooks/07_lakeflow_dlt/05_dlt_unity_catalog_security.ipynb
+
+        - task_key: build_gold_window_kpis
+          depends_on:
+            - task_key: apply_unity_catalog_governance
+          notebook_task:
+            notebook_path: ./notebooks/08_window_functions/01_gold_analytical_kpis.ipynb
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/dev
+
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/prod

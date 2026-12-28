@@ -36,3 +36,6 @@ notebooks/09_dbt_erp_gold/target/
 notebooks/09_dbt_erp_gold/dbt_packages/
 notebooks/09_dbt_erp_gold/logs/
 profiles.yml
+
+# Archivos locales de estado de Databricks Asset Bundles
+.databricks/
