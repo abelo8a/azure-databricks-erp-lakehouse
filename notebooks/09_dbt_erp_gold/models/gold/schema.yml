@@ -1,0 +1,28 @@
+version: 2
+
+models:
+  - name: dbt_gold_ventas_mensuales
+    description: "Resumen financiero mensual con variación porcentual MoM y acumulado."
+    columns:
+      - name: periodo_mes
+        description: "Mes de facturación en formato YYYY-MM."
+        tests:
+          - unique
+          - not_null
+      - name: ingresos_totales
+        description: "Suma de ventas del periodo."
+        tests:
+          - not_null
+
+  - name: dbt_gold_clientes_top
+    description: "Ranking de clientes vigentes por segmento de mercado."
+    columns:
+      - name: customer_id
+        description: "Identificador único del cliente."
+        tests:
+          - unique
+          - not_null
+      - name: ranking_en_segmento
+        description: "Posición del cliente dentro de su segmento según gasto total."
+        tests:
+          - not_null

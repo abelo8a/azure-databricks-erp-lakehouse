@@ -29,3 +29,10 @@ env/
 Thumbs.db
 .vscode/
 .idea/
+
+
+# Archivos compilados, paquetes y credenciales locales de dbt Core
+notebooks/09_dbt_erp_gold/target/
+notebooks/09_dbt_erp_gold/dbt_packages/
+notebooks/09_dbt_erp_gold/logs/
+profiles.yml

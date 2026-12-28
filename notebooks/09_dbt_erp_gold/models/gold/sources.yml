@@ -1,0 +1,12 @@
+version: 2
+
+sources:
+  - name: erp_silver
+    catalog: workspace
+    schema: silver
+    description: "Capa Silver validada e historizada (SCD Type 1 y Type 2) del ERP Lakehouse."
+    tables:
+      - name: dlt_fact_ventas
+        description: "Tabla de hechos de ventas actualizadas (SCD Type 1)."
+      - name: dlt_dim_clientes_scd2
+        description: "Dimensión de clientes con historial de cambios (SCD Type 2)."
