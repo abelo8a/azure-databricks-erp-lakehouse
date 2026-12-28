@@ -28,9 +28,10 @@ The pipeline simulates the daily/monthly extraction of denormalized flat reports
   * **Liquid Clustering & Maintenance:** Replaces static partitioning with dynamic `CLUSTER BY` (`fecha_venta`, `nombre_producto`), point-in-time recovery via **Time Travel (`RESTORE TABLE`)**, and Serverless-compatible **`VACUUM`** retention management via `TBLPROPERTIES`.
   * **Unity Catalog Security:** Enforces dynamic **Column-Level Masking (`SET MASK`)** on sensitive financial attributes (`credit_limit`) and **Row-Level Security (`SET ROW FILTER`)** based on user group membership (`is_account_group_member()`).
 * **Incremental Upserts & Constellation Modeling (Gold):** Executes period-filtered `MERGE INTO` operations to consolidate shared master data into **Conformed Dimensions** with surrogate keys (`sk_...`) linked across three business fact tables.
-* **Lakeflow Declarative Pipelines (`07_lakeflow_dlt`):**
-  * **Declarative Medallion Engine (`pyspark.pipelines`):** Re-implements the end-to-end Bronze → Silver → Gold flow declaratively on Serverless Compute (`pl_erp_medallion_lakeflow`), replacing manual checkpoints and `MERGE` scripts with declarative Auto Loader (`@dp.table`), built-in data quality expectations (`@dp.expect_or_drop`), native **Auto CDC SCD Type 2** (`dp.create_auto_cdc_flow`), and incremental **Materialized Views** (`@dp.materialized_view`).
-  * **Advanced Analytical KPIs (`08_window_functions`):**
+* * **Lakeflow Declarative Pipelines (`07_lakeflow_dlt`):**
+  * **Declarative Medallion Engine (`pyspark.pipelines`):** Re-implements the end-to-end Bronze → Silver → Gold flow on Serverless Compute (`pl_erp_medallion_lakeflow`), replacing manual checkpoints and `MERGE` scripts with declarative Auto Loader (`@dp.table`), built-in data quality expectations (`@dp.expect_or_drop`), native **Auto CDC SCD Type 2** (`dp.create_auto_cdc_flow`), and incremental **Materialized Views** (`@dp.materialized_view`). See the [Lakeflow & Hybrid Workflow Setup Guide](docs/guides/07_lakeflow_and_workflow_guide.md).
+  * **Incremental Upserts & Galaxy Schema Modeling (Gold):** Executes period-filtered `MERGE INTO` operations to consolidate shared master data into **Conformed Dimensions** with surrogate keys (`sk_...`) linked across three fact tables.
+* **Advanced Analytical KPIs (`08_window_functions`):**
   * **Databricks SQL & PySpark Window Functions (`01_gold_analytical_kpis`):** Materializes executive Gold tables (`gold_ventas_tendencia_mensual`, `gold_ranking_clientes_segmento`) computing Month-over-Month growth (`LAG`), annual running totals and 3-month rolling averages (`ROWS BETWEEN`), and intra-sector customer rankings (`DENSE_RANK`) with share percentages.
 * **Analytics Engineering, Data Quality & Lineage with dbt Core (`09_dbt_erp_gold`):**
   * **Modular SQL Transformations (`dbt-databricks`):** Materializes Gold tables in `workspace.gold` (`dbt_gold_ventas_mensuales`, `dbt_gold_clientes_top`) sourced from `workspace.silver` (`dlt_fact_ventas` and current records `__END_AT IS NULL` from `dlt_dim_clientes_scd2`) via `source()` with layer isolation (`dbt_gold_*`).
@@ -165,6 +166,9 @@ azure-databricks-erp-lakehouse/
 		├──lakeflow_dlt_dag.png
 		└──job_lakeflow_governed.png
 ```
+### Step-by-Step Setup Guides
+* **Module 07 — Lakeflow Declarative Pipelines & Hybrid Orchestration:** [Databricks UI Setup Guide (`pl_erp_medallion_lakeflow` & `job_erp_lakeflow_governed`)](docs/guides/07_lakeflow_and_workflow_guide.md).
+* **Module 09 — Gold Modeling, Data Quality Tests & Lineage with dbt Core:** [`dbt-databricks` Integration, Testing & DAG Docs Guide](docs/guides/09_dbt_core_integration_guide.md).
 
 ---
 
