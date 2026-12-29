@@ -20,9 +20,12 @@ PRODUCTOS = [
     ("SKU-1014", "Tablet Samsung Galaxy Tab S9", "Moviles", 17900.00),
     ("SKU-1015", "Escaner Fujitsu ScanSnap iX1600", "Impresion", 11800.00),
         # Nuevos productos agregados en Diciembre 2026
-    ("SKU-1016", "Monitor Curvo Samsung 32 Pulgadas", "Perifericos", 6200.00), # En ventas usa 8500.00
-    ("SKU-1017", "Firewall Fortinet FortiGate 60F", "Redes", 21500.00),     # En ventas usa 28000.00
-
+    ("SKU-1016", "Monitor Curvo Samsung 32 Pulgadas", "Perifericos", 6200.00), 
+    ("SKU-1017", "Firewall Fortinet FortiGate 60F", "Redes", 21500.00),     
+        # Nuevos productos agregados en Enero 2027
+    ("SKU-1018", "Docking Station Dell WD19S USB-C", "Perifericos", 4800.00),
+    ("SKU-1019", "Access Point Ubiquiti UniFi U6 Pro", "Redes", 4150.00),
+    ("SKU-1020", "NAS Synology DiskStation DS224+", "Almacenamiento", 8900.00),
 ]
 
 ALMACENES = [
@@ -34,33 +37,34 @@ ALMACENES = [
         # Nuevos almacenes agregados en Diciembre 2026
     ("ALM-TIJ", "CEDIS Tijuana Frontera", "Baja California"),
     ("ALM-MER", "CEDIS Merida Sureste", "Yucatan"),
+    # Nuevos almacenes agregados en Enero 2027
+    ("ALM-PUE", "CEDIS Puebla Centro-Sur", "Puebla"),
+    ("ALM-SLP", "CEDIS San Luis Potosi", "San Luis Potosi"),
 
 ]
 
-# Empresas reales como clientes B2B
+# Empresas reales como clientes B2B (alineadas con dlt_dim_clientes_scd2)
 CLIENTES = [
-    ("CLI-01", "Grupo Bimbo S.A.B. de C.V.", "Consumo Masivo"),
-    ("CLI-02", "Cemex S.A.B. de C.V.", "Construccion"),
-    ("CLI-03", "Walmart de Mexico y Centroamerica", "Retail"),
-    ("CLI-04", "Fomento Economico Mexicano (FEMSA)", "Bebidas y Retail"),
-    ("CLI-05", "America Movil S.A.B. de C.V.", "Telecomunicaciones"),
-    ("CLI-06", "Grupo Financiero Banorte", "Financiero"),
-    ("CLI-07", "El Puerto de Liverpool", "Retail"),
-    ("CLI-08", "Grupo Modelo", "Bebidas"),
-    ("CLI-09", "Nissan Mexicana", "Automotriz"),
-    ("CLI-10", "Sigma Alimentos", "Alimentos"),
-    ("CLI-11", "Arca Continental", "Bebidas"),
-    ("CLI-12", "Grupo Aeroportuario del Pacifico", "Transporte"),
-        # Nuevos clientes B2B agregados en Diciembre 2026
-    ("CLI-13", "Grupo Carso S.A.B. de C.V.", "Conglomerado"),
-    ("CLI-14", "Alsea S.A.B. de C.V.", "Restaurantes y Retail"),
-
+    ("CUST-001", "Grupo Bimbo S.A.B. de C.V.", "Enterprise"),
+    ("CUST-002", "FEMSA Comercio", "Enterprise"),
+    ("CUST-003", "Cemex S.A.B. de C.V.", "Enterprise"),
+    ("CUST-004", "Softtek", "Enterprise"),
+    ("CUST-005", "Mercado Libre México", "Enterprise"),
+    ("CUST-006", "Alsea S.A.B. de C.V.", "Corporate"),
+    ("CUST-007", "Grupo Modelo", "Enterprise"),
+    ("CUST-008", "Liverpool México", "Corporate"),
+    # Nuevos clientes agregados en Enero 2027 (202701)
+    ("CUST-009", "Pepsi", "Corporate"),
+    ("CUST-010", "Cocacola", "Enterprise"),
+    ("CUST-011", "Corona", "Enterprise"),
 ]
+
+OUTPUT_DIR = "/Volumes/workspace/landing/raw_csv_files"
 
 NUM_FILAS = 1000
-ANIO = 2026
-MES = 12
-NOMBRE_ARCHIVO = f"ventas_{ANIO}{MES:02d}.csv"
+ANIO = 2027
+MES = 1
+NOMBRE_ARCHIVO = f"{OUTPUT_DIR}/ventas_{ANIO}{MES:02d}.csv"
 
 def fecha_aleatoria(anio, mes):
     inicio = datetime(anio, mes, 1)

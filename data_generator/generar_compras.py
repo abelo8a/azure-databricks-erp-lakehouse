@@ -20,8 +20,13 @@ PRODUCTOS = [
     ("SKU-1014", "Tablet Samsung Galaxy Tab S9", "Moviles", 13500.00),
     ("SKU-1015", "Escaner Fujitsu ScanSnap iX1600", "Impresion", 8900.00),
         # Nuevos productos agregados en Diciembre 2026
-    ("SKU-1016", "Monitor Curvo Samsung 32 Pulgadas", "Perifericos", 6200.00), # En ventas usa 8500.00
-    ("SKU-1017", "Firewall Fortinet FortiGate 60F", "Redes", 21500.00),     # En ventas usa 28000.00
+    ("SKU-1016", "Monitor Curvo Samsung 32 Pulgadas", "Perifericos", 6200.00), 
+    ("SKU-1017", "Firewall Fortinet FortiGate 60F", "Redes", 21500.00),     
+            # Nuevos productos agregados en Enero 2027
+    ("SKU-1018", "Docking Station Dell WD19S USB-C", "Perifericos", 4800.00),
+    ("SKU-1019", "Access Point Ubiquiti UniFi U6 Pro", "Redes", 4150.00),
+    ("SKU-1020", "NAS Synology DiskStation DS224+", "Almacenamiento", 8900.00),
+
 ]
 
 ALMACENES = [
@@ -33,29 +38,32 @@ ALMACENES = [
         # Nuevos almacenes agregados en Diciembre 2026
     ("ALM-TIJ", "CEDIS Tijuana Frontera", "Baja California"),
     ("ALM-MER", "CEDIS Merida Sureste", "Yucatan"),
-
+    # Nuevos almacenes agregados en Enero 2027
+    ("ALM-PUE", "CEDIS Puebla Centro-Sur", "Puebla"),
+    ("ALM-SLP", "CEDIS San Luis Potosi", "San Luis Potosi"),
 ]
 
 # Proveedores reales de tecnologia / mayoristas
 PROVEEDORES = [
-    ("PROV-01", "Ingram Micro Mexico", "Mayorista TI"),
-    ("PROV-02", "CT Internacional", "Mayorista TI"),
-    ("PROV-03", "Exel del Norte", "Distribuidor Hardware"),
-    ("PROV-04", "Dell Technologies Mexico", "Fabricante"),
-    ("PROV-05", "HP Inc. Mexico", "Fabricante"),
-    ("PROV-06", "Cisco Systems de Mexico", "Redes y Telecom"),
-    ("PROV-07", "Grupo CVA", "Mayorista TI"),
-    ("PROV-08", "Tech Data Mexico", "Mayorista TI"),
-        # Nuevos proveedores agregados en Diciembre 2026
-    ("PROV-09", "Nexsys de Mexico", "Mayorista Software y Redes"),
-    ("PROV-10", "Lenovo Mexico", "Fabricante"),
-
+    ("SUP-001", "Grupo Industrial Alfa", "Manufactura"),
+    ("SUP-002", "DHL Supply Chain México", "Logística"),
+    ("SUP-003", "Ternium México", "Acero y Materiales"),
+    ("SUP-004", "Siemens México", "Automatización"),
+    ("SUP-005", "Schneider Electric México", "Equipamiento"),
+    ("SUP-006", "Bosch Rexroth México", "Componentes Industriales"),
+    ("SUP-007", "Honeywell México", "Sensores y Control"),
+    # Nuevos proveedores agregados en Enero 2027 (202701)
+    ("SUP-008", "Mercedez Benz", "Tecnología Industrial"),
+    ("SUP-009", "Nissan", "Tecnología Industrial"),
+    ("SUP-010", "Jatco", "Tecnología Industrial"),
 ]
 
+OUTPUT_DIR = "/Volumes/workspace/landing/raw_csv_files"
+
 NUM_FILAS = 1000
-ANIO = 2026
-MES = 12
-NOMBRE_ARCHIVO = f"compras_{ANIO}{MES:02d}.csv"
+ANIO = 2027
+MES = 1
+NOMBRE_ARCHIVO = f"{OUTPUT_DIR}/compras_{ANIO}{MES:02d}.csv"
 
 def fecha_aleatoria(anio, mes):
     inicio = datetime(anio, mes, 1)

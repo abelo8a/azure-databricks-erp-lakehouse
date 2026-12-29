@@ -22,7 +22,10 @@ PRODUCTOS = [
         # Nuevos productos agregados en Diciembre 2026
     ("SKU-1016", "Monitor Curvo Samsung 32 Pulgadas", "Perifericos", 6200.00), # En ventas usa 8500.00
     ("SKU-1017", "Firewall Fortinet FortiGate 60F", "Redes", 21500.00),     # En ventas usa 28000.00
-
+            # Nuevos productos agregados en Enero 2027
+    ("SKU-1018", "Docking Station Dell WD19S USB-C", "Perifericos", 4800.00),
+    ("SKU-1019", "Access Point Ubiquiti UniFi U6 Pro", "Redes", 4150.00),
+    ("SKU-1020", "NAS Synology DiskStation DS224+", "Almacenamiento", 8900.00),
 ]
 
 ALMACENES = [
@@ -34,13 +37,17 @@ ALMACENES = [
         # Nuevos almacenes agregados en Diciembre 2026
     ("ALM-TIJ", "CEDIS Tijuana Frontera", "Baja California"),
     ("ALM-MER", "CEDIS Merida Sureste", "Yucatan"),
-
+    # Nuevos almacenes agregados en Enero 2027
+    ("ALM-PUE", "CEDIS Puebla Centro-Sur", "Puebla"),
+    ("ALM-SLP", "CEDIS San Luis Potosi", "San Luis Potosi"),
 ]
 
+OUTPUT_DIR = "/Volumes/workspace/landing/raw_csv_files"
+
 NUM_FILAS = 1000
-ANIO = 2026
-MES = 12
-NOMBRE_ARCHIVO = f"inventario_{ANIO}{MES:02d}.csv"
+ANIO = 2027
+MES = 1
+NOMBRE_ARCHIVO = f"{OUTPUT_DIR}/inventario_{ANIO}{MES:02d}.csv"
 
 def fecha_aleatoria(anio, mes):
     inicio = datetime(anio, mes, 1)
